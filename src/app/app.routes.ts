@@ -53,6 +53,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsComponent),
       },
       {
+        path: 'complaints',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () => import('./pages/complaints/complaints').then((m) => m.Complaints),
+      },
+      {
         path: 'messages',
         loadComponent: () => import('./pages/messages/messages').then((m) => m.Messages),
       },

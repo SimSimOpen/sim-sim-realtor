@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ChatService } from '../../shared/services/chat.service';
+import { ReportService } from '../../shared/services/report.service';
 import { Common } from '../../shared/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../account/auth.service';
@@ -18,6 +19,8 @@ export class SidebarMenu {
   readonly isAdmin: boolean;
   /** Unread chat messages, for the Messages badge. */
   readonly chat = inject(ChatService);
+  /** Open complaints about listings, for the Complaints badge (admins only). */
+  readonly reports = inject(ReportService);
 
   constructor(
     public common: Common,
@@ -27,6 +30,7 @@ export class SidebarMenu {
     this.common.activeMenuItem = this.router.url;
     this.isAdmin = this.authService.isAdminRole();
     this.chat.reload();
+    if (this.isAdmin) this.reports.refreshOpenCount();
   }
 
   signOut() {
