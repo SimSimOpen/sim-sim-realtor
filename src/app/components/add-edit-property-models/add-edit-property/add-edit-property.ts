@@ -346,8 +346,8 @@ export class AddEditProperty {
 
   uploadProperty(action: 'publish' | 'draft') {
     const areaValue = String(this.propertyForm.value.area ?? '').replace(/[^0-9.]/g, '');
-    const priceValue = String(this.propertyForm.value.price ?? '').replace(/,/g, '');
-    const priceUzsValue = String(this.propertyForm.value.priceUzs ?? '').replace(/,/g, '');
+    const priceValue = String(this.propertyForm.value.price ?? '').replace(/[^0-9.]/g, '');
+    const priceUzsValue = String(this.propertyForm.value.priceUzs ?? '').replace(/[^0-9.]/g, '');
     this.propertyForm.patchValue({
       area: areaValue,
       price: priceValue,
