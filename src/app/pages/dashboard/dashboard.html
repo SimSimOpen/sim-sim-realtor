@@ -308,7 +308,7 @@
               <td class="text-sm text-gray-700">{{ productDetails(row) || '—' }}</td>
               <td>
                 {{ productPrice(row) || '—' }}
-                @if (row.kind === 'property' && row.item.price != null) {
+                @if (row.kind === 'property' && productPrice(row)) {
                   <span class="text-xs text-gray-500">{{ common.formatEnum(row.item.offerType) }}</span>
                 }
               </td>

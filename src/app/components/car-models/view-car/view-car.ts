@@ -1,3 +1,4 @@
+import { PricesPipe } from '../../../shared/utils/price';
 import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { YandexMapComponent } from '../../add-edit-property-models/yandex-map';
@@ -10,7 +11,7 @@ import { TranslationKey } from '../../../shared/i18n/translations';
 
 @Component({
   selector: 'app-view-car',
-  imports: [CommonModule, YandexMapComponent, TranslatePipe],
+  imports: [PricesPipe, CommonModule, YandexMapComponent, TranslatePipe],
   templateUrl: './view-car.html',
   styleUrl: '../../view-property-models/view-property/view-property.scss',
   host: {

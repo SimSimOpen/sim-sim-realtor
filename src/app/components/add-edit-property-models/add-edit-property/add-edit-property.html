@@ -145,8 +145,33 @@
               />
             </div>
             <div class="mt-4">
+              <!-- Both currencies are entered by the agent; at least one is needed to publish. -->
               <div class="flex w-full mt-4 gap-5">
-                <div class="flex flex-col w-1/3">
+                <div class="flex flex-col w-1/2">
+                  <label class="mb-1" for="price">{{ 'table.price' | t }} ($)</label>
+                  <input
+                    class="px-3 py-2 border text-sm shadow-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    type="text"
+                    id="price"
+                    placeholder="e.g, 1,300"
+                    formControlName="price"
+                    moneyFormat
+                  />
+                </div>
+                <div class="flex flex-col w-1/2">
+                  <label class="mb-1" for="price-uzs">{{ 'table.price' | t }} ({{ 'price.som' | t }})</label>
+                  <input
+                    class="px-3 py-2 border text-sm shadow-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    type="text"
+                    id="price-uzs"
+                    placeholder="e.g, 16,500,000"
+                    formControlName="priceUzs"
+                    moneyFormat
+                  />
+                </div>
+              </div>
+              <div class="flex w-full mt-4 gap-5">
+                <div class="flex flex-col w-1/2">
                   <label class="mb-1" for="number-of-rooms">{{ 'addEdit.rooms' | t }} </label>
                   <input
                     class="px-3 py-2 border text-sm shadow-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -157,18 +182,7 @@
                     onlyNumbers
                   />
                 </div>
-                <div class="flex flex-col w-1/3">
-                  <label class="mb-1" for="price">{{ 'table.price' | t }} </label>
-                  <input
-                    class="px-3 py-2 border text-sm shadow-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    type="text"
-                    id="price"
-                    placeholder="e.g, 100000"
-                    formControlName="price"
-                    moneyFormat
-                  />
-                </div>
-                <div class="flex flex-col w-1/3">
+                <div class="flex flex-col w-1/2">
                   <label class="mb-1" for="area">{{ 'addEdit.area' | t }} </label>
                   <input
                     class="px-3 py-2 border text-sm shadow-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"

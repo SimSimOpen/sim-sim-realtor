@@ -211,7 +211,7 @@
                 </span>
               </div>
             </td>
-            <td class="text-sm font-semibold text-gray-900">${{ property.price }}</td>
+            <td class="text-sm font-semibold text-gray-900">{{ property | prices }}</td>
             <td class="text-sm text-gray-700">{{ common.formatEnum(property.offerType || '') }}</td>
             @if (showAgent) {
               <td><app-listing-agent-cell [agentId]="property.agentID" [fallback]="property.agent" /></td>

@@ -9,6 +9,8 @@ export interface ServiceItem {
   description: string | null;
   /** The poster's rate when OFFERING, their budget when SEEKING. */
   price: number | null;
+  /** The same price in so'm; either it or `price` (USD) may be missing. */
+  priceUzs?: number | null;
   priceMode: PriceMode | null;
   views: number;
 

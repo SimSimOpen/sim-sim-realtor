@@ -69,9 +69,13 @@
                 }
               </select>
             </label>
-            <label class="flex flex-col text-sm col-span-2">
-              <span class="mb-1">{{ 'table.price' | t }} ($) *</span>
+            <label class="flex flex-col text-sm">
+              <span class="mb-1">{{ 'table.price' | t }} ($)</span>
               <input class="field" type="text" formControlName="price" placeholder="e.g, 120" moneyFormat />
+            </label>
+            <label class="flex flex-col text-sm">
+              <span class="mb-1">{{ 'table.price' | t }} ({{ 'price.som' | t }})</span>
+              <input class="field" type="text" formControlName="priceUzs" placeholder="e.g, 1,500,000" moneyFormat />
             </label>
             <label class="flex flex-col text-sm">
               <span class="mb-1">{{ 'secondHand.availability' | t }}</span>

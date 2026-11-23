@@ -1,17 +1,18 @@
+import { PricesPipe } from '../../shared/utils/price';
 import { Component, Input } from '@angular/core';
 import { Property } from '../../shared/models/properties';
 import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 
 @Component({
   selector: 'app-about-agent',
-  imports: [TranslatePipe],
+  imports: [PricesPipe, TranslatePipe],
   standalone: true,
   template: ` <div class="flex flex-1 flex-col">
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm flex-1">
       <div class="p-6">
         <div class="space-y-6" data-id="element-329">
           <div data-id="element-330">
-            <div class="text-2xl font-bold text-gray-900">$ {{ property?.price }}</div>
+            <div class="text-2xl font-bold text-gray-900">{{ property | prices }}</div>
             <div class="text-sm text-gray-500">{{ 'property.perMonthUtilities' | t }}</div>
           </div>
           <div class="space-y-3" data-id="element-333">

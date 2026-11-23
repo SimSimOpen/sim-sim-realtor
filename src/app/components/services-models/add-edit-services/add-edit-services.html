@@ -80,6 +80,10 @@
               <input class="field" type="text" formControlName="price" placeholder="e.g, 120" moneyFormat />
             </label>
             <label class="flex flex-col text-sm">
+              <span class="mb-1">{{ priceCaption | t }} ({{ 'price.som' | t }})</span>
+              <input class="field" type="text" formControlName="priceUzs" placeholder="e.g, 1,500,000" moneyFormat />
+            </label>
+            <label class="flex flex-col text-sm">
               <span class="mb-1">{{ 'services.priceMode' | t }}</span>
               <select class="field" formControlName="priceMode">
                 @for (mode of priceModes; track mode) {

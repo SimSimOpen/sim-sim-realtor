@@ -1,3 +1,4 @@
+import { formatPrices, hasPrice } from '../../shared/utils/price';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -213,12 +214,12 @@ export class Services implements OnInit, OnDestroy {
       : 'bg-blue-50 text-blue-700 border border-blue-200';
   }
 
-  /** "$500", "$40 /hr" or "Negotiable" (also used when there is no price at all). */
+  /** "$500 · 6 000 000 so'm", "$40 /hr" or "Negotiable" (also used when there is no price at all). */
   priceLabel(item: ServiceItem): string {
-    if (item.price == null || item.priceMode === PriceMode.NEGOTIABLE) {
+    if (!hasPrice(item) || item.priceMode === PriceMode.NEGOTIABLE) {
       return this.i18n.t('services.negotiable');
     }
-    const amount = `$${item.price.toLocaleString(this.i18n.lang())}`;
+    const amount = formatPrices(item, this.i18n);
     return item.priceMode === PriceMode.HOURLY
       ? `${amount} ${this.i18n.t('services.perHour')}`
       : amount;

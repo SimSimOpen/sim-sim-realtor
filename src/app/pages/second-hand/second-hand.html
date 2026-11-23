@@ -106,8 +106,8 @@
             <td class="text-sm text-gray-700">{{ common.formatEnum(item.subCategory) }}</td>
             <td class="text-sm text-gray-700">{{ common.formatEnum(item.condition) }}</td>
             <td class="text-sm font-semibold text-gray-900">
-              @if (item.price != null) {
-                ${{ item.price | number }}
+              @if (item | prices) {
+                {{ item | prices }}
               }
             </td>
             <td class="text-sm text-gray-700">

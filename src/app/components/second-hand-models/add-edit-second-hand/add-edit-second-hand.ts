@@ -22,6 +22,7 @@ import { DISTRICT_CENTERS } from '../../../shared/constants/district-centers';
 import { Common } from '../../../shared/common';
 import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 import { I18nService } from '../../../shared/i18n/i18n.service';
+import { hasPrice } from '../../../shared/utils/price';
 
 const MIN_PHOTOS_TO_PUBLISH = 3;
 const DEFAULT_POINT = { latitude: 41.2995, longitude: 69.2401 };
@@ -81,6 +82,7 @@ export class AddEditSecondHand implements OnInit {
     title: [''],
     description: [''],
     price: [''],
+    priceUzs: [''],
     subCategory: [SecondHandCategory.OTHER as string],
     condition: [ItemCondition.USED as string],
     occupancyStatus: [OccupancyStatus.AVAILABLE as string],
@@ -112,6 +114,7 @@ export class AddEditSecondHand implements OnInit {
       title: item.title ?? '',
       description: item.description ?? '',
       price: item.price != null ? String(item.price) : '',
+      priceUzs: item.priceUzs != null ? String(item.priceUzs) : '',
       subCategory: item.subCategory ?? SecondHandCategory.OTHER,
       condition: item.condition ?? ItemCondition.USED,
       occupancyStatus: item.occupancyStatus ?? OccupancyStatus.AVAILABLE,
@@ -233,7 +236,7 @@ export class AddEditSecondHand implements OnInit {
       return;
     }
     const v = this.form.value;
-    if (!v.title?.trim() || !v.price) {
+    if (!v.title?.trim() || !hasPrice(v)) {
       this.toastr.error(this.i18n.t('secondHand.requiredFields'), this.i18n.t('common.error'));
       return;
     }
@@ -268,6 +271,7 @@ export class AddEditSecondHand implements OnInit {
       title: v.title?.trim() || null,
       description: descriptionOrNull(v.description),
       price: toNumber(v.price),
+      priceUzs: toNumber(v.priceUzs),
       subCategory: v.subCategory as SecondHandCategory,
       condition: v.condition as ItemCondition,
       listingStatus,

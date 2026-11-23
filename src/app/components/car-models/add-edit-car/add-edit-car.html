@@ -95,8 +95,12 @@
               <input class="field" type="text" inputmode="numeric" maxlength="4" formControlName="year" [placeholder]="'e.g, ' + maxYear" onlyNumbers />
             </label>
             <label class="flex flex-col text-sm">
-              <span class="mb-1">{{ 'table.price' | t }} ($) *</span>
+              <span class="mb-1">{{ 'table.price' | t }} ($)</span>
               <input class="field" type="text" formControlName="price" placeholder="e.g, 12,500" moneyFormat />
+            </label>
+            <label class="flex flex-col text-sm">
+              <span class="mb-1">{{ 'table.price' | t }} ({{ 'price.som' | t }})</span>
+              <input class="field" type="text" formControlName="priceUzs" placeholder="e.g, 158,000,000" moneyFormat />
             </label>
             <label class="flex flex-col text-sm">
               <span class="mb-1">{{ 'cars.mileage' | t }}</span>

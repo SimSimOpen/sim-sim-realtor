@@ -1,3 +1,4 @@
+import { PricesPipe } from '../../shared/utils/price';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -26,7 +27,7 @@ const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-second-hand',
-  imports: [
+  imports: [PricesPipe, 
     ListingAgentCell,
     CommonModule,
     FormsModule,

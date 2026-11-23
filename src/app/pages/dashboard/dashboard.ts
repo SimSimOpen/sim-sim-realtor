@@ -1,3 +1,4 @@
+import { formatPrices, hasPrice } from '../../shared/utils/price';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -282,11 +283,11 @@ export class Dashboard extends BaseModalComponent implements OnInit {
   }
 
   productPrice(row: RecentProduct): string {
-    if (row.kind === 'services' && (row.item.price == null || row.item.priceMode === PriceMode.NEGOTIABLE)) {
+    if (row.kind === 'services' && (!hasPrice(row.item) || row.item.priceMode === PriceMode.NEGOTIABLE)) {
       return this.i18n.t('services.negotiable');
     }
-    if (row.item.price == null) return '';
-    const amount = `$${row.item.price.toLocaleString(this.i18n.lang())}`;
+    if (!hasPrice(row.item)) return '';
+    const amount = formatPrices(row.item, this.i18n);
     return row.kind === 'services' && row.item.priceMode === PriceMode.HOURLY
       ? `${amount} ${this.i18n.t('services.perHour')}`
       : amount;

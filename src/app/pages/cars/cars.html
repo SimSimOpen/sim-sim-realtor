@@ -111,8 +111,8 @@
               <div>{{ common.formatEnum(car.transmission) }} · {{ common.formatEnum(car.fuelType) }}</div>
             </td>
             <td class="text-sm font-semibold text-gray-900">
-              @if (car.price != null) {
-                ${{ car.price | number }}
+              @if (car | prices) {
+                {{ car | prices }}
               }
             </td>
             <td class="text-sm text-gray-700">{{ common.formatEnum(car.listingStatus) }}</td>

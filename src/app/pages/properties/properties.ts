@@ -1,3 +1,4 @@
+import { PricesPipe } from '../../shared/utils/price';
 import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -25,7 +26,7 @@ import { ListingKindService } from '../../shared/services/product/listing-kind.s
 
 @Component({
   selector: 'app-properties',
-  imports: [
+  imports: [PricesPipe, 
     ListingAgentCell,
     ModalComponent,
     ConfirmDelete,

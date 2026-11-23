@@ -1,3 +1,4 @@
+import { PricesPipe } from '../../../shared/utils/price';
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -26,7 +27,7 @@ import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-view-property',
-  imports: [CommonModule, AboutAgent, AboutProperty, YandexMapComponent, TranslatePipe],
+  imports: [PricesPipe, CommonModule, AboutAgent, AboutProperty, YandexMapComponent, TranslatePipe],
   templateUrl: './view-property.html',
   styleUrl: './view-property.scss',
   host: {

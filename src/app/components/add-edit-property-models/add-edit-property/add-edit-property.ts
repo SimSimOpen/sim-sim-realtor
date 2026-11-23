@@ -29,6 +29,7 @@ import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 import { I18nService } from '../../../shared/i18n/i18n.service';
 import { DISTRICT_CENTERS } from '../../../shared/constants/district-centers';
 
+import { hasPrice } from '../../../shared/utils/price';
 @Component({
   selector: 'app-add-edit-property',
   imports: [
@@ -124,6 +125,7 @@ export class AddEditProperty {
       title: [''],
       description: [''],
       price: [''],
+      priceUzs: [''],
       numberOfRooms: [''],
       area: [''],
       floor: [''],
@@ -173,6 +175,7 @@ export class AddEditProperty {
       title: property.title,
       description: property.description,
       price: property.price,
+      priceUzs: property.priceUzs ?? '',
       numberOfRooms: property.numberOfRooms,
       area: property.area,
       floor: property.floor,
@@ -336,9 +339,11 @@ export class AddEditProperty {
   uploadProperty(action: 'publish' | 'draft') {
     const areaValue = String(this.propertyForm.value.area ?? '').replace(/[^0-9.]/g, '');
     const priceValue = String(this.propertyForm.value.price ?? '').replace(/,/g, '');
+    const priceUzsValue = String(this.propertyForm.value.priceUzs ?? '').replace(/,/g, '');
     this.propertyForm.patchValue({
       area: areaValue,
       price: priceValue,
+      priceUzs: priceUzsValue,
     });
     if (action === 'draft') {
       this.propertyForm.patchValue({
@@ -348,6 +353,10 @@ export class AddEditProperty {
       return;
     }
     if (action === 'publish') {
+      if (!hasPrice(this.propertyForm.value)) {
+        this.toastr.error(this.i18n.t('price.needOne'), this.i18n.t('common.error'));
+        return;
+      }
       this.productApiService.getMediaCount(this.propertyForm.value.id).subscribe({
         next: (count) => {
           if (count < 3) {

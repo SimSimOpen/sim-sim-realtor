@@ -29,6 +29,7 @@ import { DISTRICT_CENTERS } from '../../../shared/constants/district-centers';
 import { Common } from '../../../shared/common';
 import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 import { I18nService } from '../../../shared/i18n/i18n.service';
+import { hasPrice } from '../../../shared/utils/price';
 
 const MIN_PHOTOS_TO_PUBLISH = 3;
 const DEFAULT_POINT = { latitude: 41.2995, longitude: 69.2401 };
@@ -94,6 +95,7 @@ export class AddEditCar implements OnInit {
     title: [''],
     description: [''],
     price: [''],
+    priceUzs: [''],
     brand: [''],
     model: [''],
     year: [''],
@@ -140,6 +142,7 @@ export class AddEditCar implements OnInit {
       title: car.title ?? '',
       description: car.description ?? '',
       price: car.price != null ? String(car.price) : '',
+      priceUzs: car.priceUzs != null ? String(car.priceUzs) : '',
       brand: car.brand ?? '',
       model: car.model ?? '',
       year: car.year != null ? String(car.year) : '',
@@ -317,7 +320,7 @@ export class AddEditCar implements OnInit {
       return;
     }
     const v = this.form.value;
-    if (!v.brand?.trim() || !v.model?.trim() || !v.year || !v.price) {
+    if (!v.brand?.trim() || !v.model?.trim() || !v.year || !hasPrice(v)) {
       this.toastr.error(this.i18n.t('cars.requiredFields'), this.i18n.t('common.error'));
       return;
     }
@@ -356,6 +359,7 @@ export class AddEditCar implements OnInit {
       title: v.title?.trim() || [brand, model, year].filter(Boolean).join(' ') || null,
       description: descriptionOrNull(v.description),
       price: toNumber(v.price),
+      priceUzs: toNumber(v.priceUzs),
       brand,
       model,
       year,

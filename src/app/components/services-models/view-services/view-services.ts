@@ -1,3 +1,4 @@
+import { formatPrices, hasPrice } from '../../../shared/utils/price';
 import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { YandexMapComponent } from '../../add-edit-property-models/yandex-map';
@@ -56,11 +57,11 @@ export class ViewServices {
       : 'bg-blue-50 text-blue-700 border-blue-200',
   );
 
-  /** "$500", "$40 /hr" or "Negotiable" (also when there is no price at all). */
+  /** "$500 · 6 000 000 so'm", "$40 /hr" or "Negotiable" (also when there is no price at all). */
   readonly priceLabel = computed(() => {
     const i = this.item();
-    if (i.price == null || i.priceMode === PriceMode.NEGOTIABLE) return this.i18n.t('services.negotiable');
-    const amount = `$${i.price.toLocaleString(this.i18n.lang())}`;
+    if (!hasPrice(i) || i.priceMode === PriceMode.NEGOTIABLE) return this.i18n.t('services.negotiable');
+    const amount = formatPrices(i, this.i18n);
     return i.priceMode === PriceMode.HOURLY ? `${amount} ${this.i18n.t('services.perHour')}` : amount;
   });
 
