@@ -244,7 +244,7 @@
             </span>
             <span class="text-xs text-gray-500">{{ common.formatEnum(row.listingStatus) }}</span>
             <span class="w-20 text-right font-medium text-gray-900">
-              {{ 'dash.viewsCount' | t: { count: row.views } }}
+              <app-view-count [count]="row.views" />
             </span>
           </li>
         } @empty {
@@ -260,7 +260,8 @@
         <h2 class="font-bold">{{ 'dash.recentProducts' | t }}</h2>
         <span class="text-gray-600 text-sm">{{ 'dash.recentProductsSub' | t }}</span>
       </div>
-      <div>
+      <div class="flex items-center gap-3">
+        <app-price-currency-toggle />
         <button
           class="border rounded border-gray-300 text-sm px-3 py-1 cursor-pointer hover:bg-gray-100 hover:shadow-sm transition-shadow"
           (click)="common.setActiveMenuItem('/products'); common.navigateTo('/products')"
@@ -305,8 +306,8 @@
                 <div>{{ productCategory(row) }}</div>
                 <div class="text-xs text-gray-500">{{ productSubtype(row) }}</div>
               </td>
-              <td class="text-sm text-gray-700">{{ productDetails(row) || '—' }}</td>
-              <td>
+              <td class="text-sm text-gray-700 whitespace-nowrap">{{ productDetails(row) || '—' }}</td>
+              <td class="whitespace-nowrap">
                 {{ productPrice(row) || '—' }}
                 @if (row.kind === 'property' && productPrice(row)) {
                   <span class="text-xs text-gray-500">{{ common.formatEnum(row.item.offerType) }}</span>

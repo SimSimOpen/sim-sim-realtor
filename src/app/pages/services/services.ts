@@ -1,4 +1,4 @@
-import { formatPrices, hasPrice } from '../../shared/utils/price';
+import { formatPrices, hasPrice, PriceCurrencyService, PriceCurrencyToggle } from '../../shared/utils/price';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -28,6 +28,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-services',
   imports: [
+    PriceCurrencyToggle,
     ListingAgentCell,
     CommonModule,
     FormsModule,
@@ -50,6 +51,7 @@ export class Services implements OnInit, OnDestroy {
   private listingKind = inject(ListingKindService);
   private toast = inject(ToastrService);
   private i18n = inject(I18nService);
+  private priceCurrency = inject(PriceCurrencyService);
   private ctr = inject(ChangeDetectorRef);
   public common = inject(Common);
   private route = inject(ActivatedRoute);
@@ -219,7 +221,7 @@ export class Services implements OnInit, OnDestroy {
     if (!hasPrice(item) || item.priceMode === PriceMode.NEGOTIABLE) {
       return this.i18n.t('services.negotiable');
     }
-    const amount = formatPrices(item, this.i18n);
+    const amount = formatPrices(item, this.i18n, this.priceCurrency.currency());
     return item.priceMode === PriceMode.HOURLY
       ? `${amount} ${this.i18n.t('services.perHour')}`
       : amount;

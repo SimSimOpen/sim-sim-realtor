@@ -1,3 +1,4 @@
+import { ViewCount } from '../../view-count/view-count';
 import { formatPrices, hasPrice } from '../../../shared/utils/price';
 import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,7 +14,7 @@ import { I18nService } from '../../../shared/i18n/i18n.service';
 
 @Component({
   selector: 'app-view-services',
-  imports: [CommonModule, YandexMapComponent, TranslatePipe],
+  imports: [ViewCount, CommonModule, YandexMapComponent, TranslatePipe],
   templateUrl: './view-services.html',
   styleUrl: '../../view-property-models/view-property/view-property.scss',
   host: {

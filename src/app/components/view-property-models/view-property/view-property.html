@@ -130,7 +130,7 @@
         <span
           class="capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200"
         >
-          {{ 'property.views' | t: { count: property().views ?? 0 } }}
+          <app-view-count [count]="property().views ?? 0" />
         </span>
       </div>
     </div>

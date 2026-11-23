@@ -69,6 +69,9 @@
   </section>
 
   <section class="properties-table shadow-sm">
+    <div class="flex justify-end px-4 py-2 border-b border-gray-200">
+      <app-price-currency-toggle />
+    </div>
     <table class="w-full">
       <thead class="text-gray-500 text-xs text-light uppercase border-b border-gray-300">
         <tr class="text-left">
@@ -104,16 +107,14 @@
               </div>
             </td>
             <td class="text-sm text-gray-700">{{ common.formatEnum(car.bodyType) }}</td>
-            <td class="text-sm text-gray-600">
+            <td class="text-sm text-gray-600 whitespace-nowrap">
               @if (car.mileage != null) {
                 <div>{{ car.mileage | number }} {{ 'cars.km' | t }}</div>
               }
               <div>{{ common.formatEnum(car.transmission) }} · {{ common.formatEnum(car.fuelType) }}</div>
             </td>
-            <td class="text-sm font-semibold text-gray-900">
-              @if (car | prices) {
-                {{ car | prices }}
-              }
+            <td class="text-sm font-semibold text-gray-900 whitespace-nowrap">
+              {{ car | price }}
             </td>
             <td class="text-sm text-gray-700">{{ common.formatEnum(car.listingStatus) }}</td>
             @if (showAgent) {

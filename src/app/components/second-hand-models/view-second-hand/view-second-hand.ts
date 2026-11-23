@@ -1,3 +1,4 @@
+import { ViewCount } from '../../view-count/view-count';
 import { PricesPipe } from '../../../shared/utils/price';
 import { Component, computed, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -11,7 +12,7 @@ import { TranslationKey } from '../../../shared/i18n/translations';
 
 @Component({
   selector: 'app-view-second-hand',
-  imports: [PricesPipe, CommonModule, YandexMapComponent, TranslatePipe],
+  imports: [ViewCount, PricesPipe, CommonModule, YandexMapComponent, TranslatePipe],
   templateUrl: './view-second-hand.html',
   styleUrl: '../../view-property-models/view-property/view-property.scss',
   host: {

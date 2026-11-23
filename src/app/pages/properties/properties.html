@@ -104,6 +104,9 @@
   </section>
 
   <section class="properties-table shadow-sm">
+    <div class="flex justify-end px-4 py-2 border-b border-gray-200">
+      <app-price-currency-toggle />
+    </div>
     <table class="w-full">
       <thead class="text-gray-500 text-xs text-light uppercase border-b border-gray-300">
         <tr class="text-left">
@@ -162,7 +165,7 @@
               </div>
             </td>
             <td class="capitalize text-sm text-gray-700">{{ common.formatEnum(property.type) }}</td>
-            <td>
+            <td class="whitespace-nowrap">
               <div class="flex items-center gap-3 text-sm text-gray-600">
                 <span class="flex items-center gap-1" style="cursor: pointer">
                   <svg
@@ -211,7 +214,7 @@
                 </span>
               </div>
             </td>
-            <td class="text-sm font-semibold text-gray-900">{{ property | prices }}</td>
+            <td class="text-sm font-semibold text-gray-900 whitespace-nowrap">{{ property | price }}</td>
             <td class="text-sm text-gray-700">{{ common.formatEnum(property.offerType || '') }}</td>
             @if (showAgent) {
               <td><app-listing-agent-cell [agentId]="property.agentID" [fallback]="property.agent" /></td>

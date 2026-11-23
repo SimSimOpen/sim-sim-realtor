@@ -19,7 +19,7 @@
         >
         <span
           class="capitalize inline-flex items-center px-2.5 py-0.5 rounded-full font-medium border bg-indigo-50 text-indigo-700 border-indigo-200"
-          >{{ 'cars.viewsCount' | t: { count: item().views } }}</span
+          ><app-view-count [count]="item().views" /></span
         >
       </div>
     </div>
@@ -129,7 +129,7 @@
         >
         <span
           class="capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-indigo-50 text-indigo-700 border-indigo-200"
-          >{{ 'cars.viewsCount' | t: { count: item().views } }}</span
+          ><app-view-count [count]="item().views" /></span
         >
       </div>
       <div class="flex justify-between gap-4">

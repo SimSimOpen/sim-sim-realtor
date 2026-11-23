@@ -100,13 +100,7 @@ export class AddEditProperty {
       this.locationService.getRegions().subscribe({
         next: (regions) => {
           this.regions = regions;
-          const saved = (property as any)?.location ?? [];
-          if (saved[0]) {
-            this.selectRegion(saved[0]);
-            this.selectDistrict(saved[1]);
-          } else {
-            this.selectOnlyRegion();
-          }
+          this.restoreLocation((property as any)?.location ?? []);
         },
       });
       this.isEditingProperty = true;
@@ -258,6 +252,7 @@ export class AddEditProperty {
     const districtId = Number(($event.target as HTMLSelectElement).value);
     this.districtCenter.set(DISTRICT_CENTERS[districtId]);
     this.placeFocus.set(undefined);
+    this.propertyForm.patchValue({ location: { place_id: null } });
     this.fetchPlaces(districtId);
   }
 
@@ -269,45 +264,58 @@ export class AddEditProperty {
     const district = this.districts.list.find((d) => d.id === location?.district_id);
     const region = this.regions.find((r) => r.id === location?.region_id);
     // Yandex resolves both the ru and uz spellings, so the UI language's names are fine here.
-    this.placeFocus.set([place.name_en, district?.name_en, region?.name_en].filter(Boolean).join(', '));
+    this.placeFocus.set(
+      [place.name_en, district?.name_en, region?.name_en].filter(Boolean).join(', '),
+    );
   }
 
-  selectRegion(region: string) {
-    console.log('Region is', region);
-    if (!region) return;
-    const regionId = this.regions.find((r) => r.name_en === region)?.id;
-    this.propertyForm.patchValue({
-      location: {
-        region_id: regionId,
+  /**
+   * Reopening a listing (often a half-finished draft): the backend sends the location as names
+   * ["region", "district", "place", "address"], blank where nothing was picked yet. Each level's
+   * list is loaded from its parent even when the child is still blank, so a draft saved with only
+   * a region still offers its districts.
+   */
+  private restoreLocation(saved: string[]) {
+    const [regionName, districtName, placeName] = saved;
+    const region =
+      this.regions.find((r) => r.name_en === regionName) ??
+      (this.regions.length === 1 ? this.regions[0] : undefined);
+    if (!region) {
+      this.ctr.detectChanges();
+      return;
+    }
+    this.propertyForm.patchValue({ location: { region_id: region.id } });
+    this.locationService.getDistrictsByRegion(region.id).subscribe({
+      next: (districts) => {
+        this.districts = { available: true, list: districts };
+        const district = districtName
+          ? districts.find((d) => d.name_en === districtName)
+          : undefined;
+        if (district) this.propertyForm.patchValue({ location: { district_id: district.id } });
+        this.ctr.detectChanges();
+        if (!district) return;
+        this.locationService.getPlacesByDistrict(district.id).subscribe({
+          next: (places) => {
+            this.places = { available: true, list: places };
+            const place = placeName ? places.find((p) => p.name_en === placeName) : undefined;
+            if (place) this.propertyForm.patchValue({ location: { place_id: place.id } });
+            this.ctr.detectChanges();
+          },
+          error: (error) => console.error('Error fetching places:', error),
+        });
       },
+      error: (error) => console.error('Error fetching districts:', error),
     });
   }
 
-  selectDistrict(district: string) {
-    console.log('District is', district);
-    if (!district) return;
-    return this.fetchDistricts(this.propertyForm.value.location.region_id).add(() => {
-      const districtId = this.districts.list.find((d) => d.name_en === district)?.id;
-      this.propertyForm.patchValue({
-        location: {
-          district_id: districtId,
-        },
-      });
-      this.selectPlace((this.editingProperty() as any)?.location[2]);
-    });
-  }
-
-  selectPlace(place: string) {
-    if (!place) return;
-    console.log('Place is', place);
-    return this.fetchPlaces(this.propertyForm.value.location.district_id).add(() => {
-      const placeId = this.places.list.find((p) => p.name_en === place)?.id;
-      this.propertyForm.patchValue({
-        location: {
-          place_id: placeId,
-        },
-      });
-    });
+  /** A new region invalidates the district and place picked under the old one. */
+  onRegionChange($event: Event) {
+    const regionId = Number(($event.target as HTMLSelectElement).value);
+    this.propertyForm.patchValue({ location: { district_id: null, place_id: null } });
+    this.places = { available: false, list: [] };
+    this.districtCenter.set(undefined);
+    this.placeFocus.set(undefined);
+    this.fetchDistricts(regionId);
   }
 
   fetchDistricts($event: any | number) {
@@ -378,7 +386,13 @@ export class AddEditProperty {
     // The rich text editor emits "<p></p>" when nothing was typed; send an empty string instead
     // of storing tag-only markup.
     const description = String(this.propertyForm.value.description ?? '').trim();
-    if (description && !description.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()) {
+    if (
+      description &&
+      !description
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .trim()
+    ) {
       this.propertyForm.patchValue({ description: '' });
     }
     this.productStateService.updateEditing(this.propertyForm.value);

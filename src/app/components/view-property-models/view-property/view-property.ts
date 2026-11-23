@@ -1,3 +1,4 @@
+import { ViewCount } from '../../view-count/view-count';
 import { PricesPipe } from '../../../shared/utils/price';
 import {
   AfterViewInit,
@@ -27,7 +28,7 @@ import { GlobalService } from '../../../shared/services/global.service';
 
 @Component({
   selector: 'app-view-property',
-  imports: [PricesPipe, CommonModule, AboutAgent, AboutProperty, YandexMapComponent, TranslatePipe],
+  imports: [ViewCount, PricesPipe, CommonModule, AboutAgent, AboutProperty, YandexMapComponent, TranslatePipe],
   templateUrl: './view-property.html',
   styleUrl: './view-property.scss',
   host: {

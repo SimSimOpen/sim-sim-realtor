@@ -267,7 +267,7 @@
                   name="region"
                   class="block rounded-md border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 sm:text-sm border px-3 py-2"
                   formControlName="region_id"
-                  (change)="fetchDistricts($event)"
+                  (change)="onRegionChange($event)"
                 >
                   @for (region of regions; track $index) {
                     <option [value]="region.id">
@@ -287,7 +287,7 @@
                   (change)="onDistrictChange($event)"
                 >
                   @for (district of districts.list; track $index) {
-                    <option value="{{ district.id }}">
+                    <option [value]="district.id">
                       {{ district.name_en }}
                     </option>
                   }
@@ -302,7 +302,7 @@
                   (change)="onPlaceChange($event)"
                 >
                   @for (place of places.list; track $index) {
-                    <option value="{{ place.id }}">{{ place.name_en }}</option>
+                    <option [value]="place.id">{{ place.name_en }}</option>
                   }
                 </select>
               </div>

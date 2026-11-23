@@ -1,4 +1,5 @@
-import { formatPrices, hasPrice } from '../../shared/utils/price';
+import { ViewCount } from '../../components/view-count/view-count';
+import { formatPrices, hasPrice, PriceCurrencyService, PriceCurrencyToggle } from '../../shared/utils/price';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -54,7 +55,8 @@ type RecentProduct =
 
 @Component({
   selector: 'app-dashboard',
-  imports: [
+  imports: [ViewCount, 
+    PriceCurrencyToggle,
     ModalComponent,
     CommonModule,
     ViewProperty,
@@ -84,6 +86,7 @@ export class Dashboard extends BaseModalComponent implements OnInit {
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
   private i18n = inject(I18nService);
+  private priceCurrency = inject(PriceCurrencyService);
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -287,7 +290,7 @@ export class Dashboard extends BaseModalComponent implements OnInit {
       return this.i18n.t('services.negotiable');
     }
     if (!hasPrice(row.item)) return '';
-    const amount = formatPrices(row.item, this.i18n);
+    const amount = formatPrices(row.item, this.i18n, this.priceCurrency.currency());
     return row.kind === 'services' && row.item.priceMode === PriceMode.HOURLY
       ? `${amount} ${this.i18n.t('services.perHour')}`
       : amount;
