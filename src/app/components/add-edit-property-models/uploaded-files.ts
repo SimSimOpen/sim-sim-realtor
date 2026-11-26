@@ -20,7 +20,7 @@ import { I18nService } from '../../shared/i18n/i18n.service';
         >
       </div>
       <button
-        class="absolute top-3 right-3 p-2 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+        class="absolute top-3 right-3 p-2 bg-red-500 text-white rounded-lg pointer-fine:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
         (click)="deleteImage(medias()[0].id)"
       >
         <svg
@@ -41,7 +41,7 @@ import { I18nService } from '../../shared/i18n/i18n.service';
         </svg>
       </button>
     </div>
-    <div class="grid grid-cols-4 gap-3 mt-4">
+    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 mt-4">
       @for (media of medias().slice(1); track $index) {
         <div
           class="relative group max-w-40 aspect-square rounded-lg overflow-hidden border border-gray-200 bg-gray-100"
@@ -49,7 +49,7 @@ import { I18nService } from '../../shared/i18n/i18n.service';
           <img [src]="media.mediaUrl" [alt]="'upload.photo' | t" class="w-full h-full object-cover" />
           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
           <button
-            class="absolute top-1.5 right-1.5 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+            class="absolute top-1.5 right-1.5 p-1 bg-red-500 text-white rounded-full pointer-fine:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
             (click)="deleteImage(media.id)"
           >
             <svg
@@ -70,7 +70,7 @@ import { I18nService } from '../../shared/i18n/i18n.service';
             </svg>
           </button>
           <div
-            class="absolute bottom-1.5 left-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="absolute bottom-1.5 left-1.5 pointer-fine:opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <span class="px-1.5 py-0.5 bg-black/60 text-white text-xs rounded" data-id="element-70">
               {{ $index + 1 }}</span
@@ -80,7 +80,7 @@ import { I18nService } from '../../shared/i18n/i18n.service';
       }
       @if (hasAddMoreMediasListener) {
         <label
-          class="aspect-square w-40 h-40 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors"
+          class="aspect-square w-full max-w-40 sm:w-40 sm:h-40 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors"
         >
           <input
             type="file"

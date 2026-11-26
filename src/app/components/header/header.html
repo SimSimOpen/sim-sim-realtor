@@ -1,6 +1,30 @@
 <header>
-  <div class="flex justify-between w-full ml-5 py-4 items-center">
-    <form class="w-full">
+  <button
+    type="button"
+    class="menu-button md:hidden"
+    [attr.aria-label]="'header.menu' | t"
+    (click)="layout.toggleSidebar()"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="h-6 w-6"
+      aria-hidden="true"
+    >
+      <path d="M4 6h16"></path>
+      <path d="M4 12h16"></path>
+      <path d="M4 18h16"></path>
+    </svg>
+  </button>
+  <div class="flex justify-between w-full ml-2 md:ml-5 py-3 md:py-4 items-center">
+    <form class="w-full hidden sm:block">
       <div class="search-group">
         <span class="search-icon">
           <svg
@@ -23,7 +47,7 @@
         <input type="text" id="search" name="search" [placeholder]="'header.searchPh' | t" />
       </div>
     </form>
-    <app-language-switcher class="mr-2"></app-language-switcher>
+    <app-language-switcher class="mr-2 ml-auto sm:ml-0"></app-language-switcher>
     <div class="bell-container">
       <span class="bell-icon">
         <svg
@@ -53,10 +77,10 @@
     </div>
   </div>
 
-  <div class="h-8 w-px bg-gray-200 mx-5" data-id="element-22"></div>
+  <div class="hidden sm:block h-8 w-px bg-gray-200 mx-5" data-id="element-22"></div>
 
-  <section class="account-info flex items-center gap-4 mr-5">
-    <div class="flex flex-col items-end">
+  <section class="account-info flex items-center gap-4 mr-3 sm:mr-5">
+    <div class="hidden sm:flex flex-col items-end">
       <span class="whitespace-nowrap text-black font-semibold">{{ username }}</span>
       <span class="whitespace-nowrap text-black font-light text-sm">{{ 'header.role' | t }}</span>
     </div>

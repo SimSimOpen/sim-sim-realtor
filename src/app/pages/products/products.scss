@@ -18,3 +18,13 @@
     cursor: pointer;
   }
 }
+
+@media (max-width: 767.98px) {
+  .products-page {
+    padding: 0 1rem 1rem;
+  }
+
+  .title {
+    margin-block: 1.25rem;
+  }
+}

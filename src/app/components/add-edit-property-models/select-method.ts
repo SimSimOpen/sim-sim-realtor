@@ -5,7 +5,7 @@ import { TranslatePipe } from '../../shared/i18n/translate.pipe';
   selector: 'app-select-method',
   imports: [TranslatePipe],
   standalone: true,
-  template: `<div class="flex justify-center gap-3 w-full max-w-2xl">
+  template: `<div class="flex flex-col sm:flex-row justify-center gap-3 w-full max-w-2xl">
     <div
       class="select-computer flex justify-center flex-col items-center gap-2 border-2 border-gray-300 rounded-lg p-6 w-full cursor-pointer hover:border-blue-500 transition-colors hover:shadow-md"
       (click)="changeMethod.emit('computer')"
@@ -33,13 +33,16 @@ import { TranslatePipe } from '../../shared/i18n/translate.pipe';
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
         </svg>
       </div>
-      <h3>{{ 'upload.computerTitle' | t }}</h3>
-      <span class="text-sm text-gray-600 text-center"
+      <!-- On a phone "from computer" is this phone's own picker, and the QR route is pointless. -->
+      <h3 class="sm:hidden">{{ 'upload.deviceTitle' | t }}</h3>
+      <span class="sm:hidden text-sm text-gray-600 text-center">{{ 'upload.deviceBody' | t }}</span>
+      <h3 class="hidden sm:block">{{ 'upload.computerTitle' | t }}</h3>
+      <span class="hidden sm:block text-sm text-gray-600 text-center"
         >{{ 'upload.computerBody' | t }}</span
       >
     </div>
     <div
-      class="select-mobile flex justify-center flex-col items-center gap-2 border-2 border-gray-300 rounded-lg p-6 w-full cursor-pointer hover:border-blue-500 transition-colors hover:shadow-md"
+      class="select-mobile hidden sm:flex justify-center flex-col items-center gap-2 border-2 border-gray-300 rounded-lg p-6 w-full cursor-pointer hover:border-blue-500 transition-colors hover:shadow-md"
       (click)="changeMethod.emit('mobile')"
     >
       <div

@@ -25,8 +25,9 @@ import { I18nService } from '../../shared/i18n/i18n.service';
   imports: [UploadedFiles, TranslatePipe],
   template: `<div>
     <section>
-      <header class="flex items-center justify-between mb-4 w-2xl m-auto">
-        <h3 class="text-sm font-bold">{{ 'upload.computerTitle' | t }}</h3>
+      <header class="flex items-center justify-between mb-4 w-full sm:w-2xl m-auto">
+        <h3 class="text-sm font-bold sm:hidden">{{ 'upload.deviceTitle' | t }}</h3>
+        <h3 class="text-sm font-bold hidden sm:block">{{ 'upload.computerTitle' | t }}</h3>
         <span
           class="text-xs  px-3 py-2 hover:bg-gray-100 rounded cursor-pointer"
           (click)="changeMethod.emit(''); disableContinueDetails.emit()"
@@ -37,12 +38,11 @@ import { I18nService } from '../../shared/i18n/i18n.service';
       @if (!property()?.medias || property()?.medias!.length === 0) {
         <main>
           <div
-            class=" relative border-2 border-dashed border-gray-300 rounded-lg p-12 text-center hover:border-blue-400 hover:bg-blue-50 transition-all cursor-pointer"
+            class=" relative border-2 border-dashed border-gray-300 rounded-lg p-8 sm:p-12 text-center hover:border-blue-400 hover:bg-blue-50 transition-all cursor-pointer"
           >
             <input
               type="file"
               accept="image/*"
-              capture="environment"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               (change)="uploadFile($event)"
               multiple

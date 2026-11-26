@@ -30,7 +30,7 @@ import { EnvironmentTs } from '../../environments/environment';
           </span>
         </div>
         <button
-          class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+          class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-lg pointer-fine:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
           (click)="deleteImage(medias[0].id)"
         >
           <svg
@@ -58,7 +58,7 @@ import { EnvironmentTs } from '../../environments/environment';
           <img [src]="media.mediaUrl" [alt]="'upload.photo' | t" class="object-cover" />
           <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
           <button
-            class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+            class="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-lg pointer-fine:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
             (click)="deleteImage(media.id)"
           >
             <svg
@@ -79,7 +79,7 @@ import { EnvironmentTs } from '../../environments/environment';
             </svg>
           </button>
           <div
-            class="absolute bottom-1.5 left-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="absolute bottom-1.5 left-1.5 pointer-fine:opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <span class="px-1.5 py-0.5 bg-black/60 text-white text-xs rounded" data-id="element-70">
               {{ $index + 1 }}</span

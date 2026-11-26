@@ -1,9 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { MEDIA_SERVICE_URL } from '../constants/urls';
-import { Observable } from 'rxjs';
+import { from, Observable, switchMap } from 'rxjs';
 import { MediaSession } from '../models/media';
 import { ListingKindService } from './product/listing-kind.service';
+import { compressImages } from '../utils/compress-image';
 
 @Injectable({
   providedIn: 'root',
@@ -15,16 +16,21 @@ export class MediaService {
   ) {}
 
   uploadProductImage(property_id: number | null, files: File[]): Observable<number> {
-    const formData: FormData = new FormData();
-    files.forEach((file) => {
-      formData.append('files', file);
-    });
     const routes = this.listingKind.routes();
     const params = new HttpParams().append(routes.idParam, property_id?.toString() || '');
 
-    return this.http.post<number>(`${MEDIA_SERVICE_URL}/v1/${routes.upload}`, formData, {
-      params,
-    });
+    // Phone photos are several MB each; shrink them first so uploads on mobile data stay quick.
+    return from(compressImages(files)).pipe(
+      switchMap((compressed) => {
+        const formData: FormData = new FormData();
+        compressed.forEach((file) => {
+          formData.append('files', file);
+        });
+        return this.http.post<number>(`${MEDIA_SERVICE_URL}/v1/${routes.upload}`, formData, {
+          params,
+        });
+      }),
+    );
   }
 
   uploadUserAvatar(user_id: number, file: File): Observable<string> {

@@ -11,7 +11,7 @@
 
   <section>
     <h2 class="text-sm mb-4 uppercase">{{ 'menu.main' | t }}</h2>
-    <ul class="sidebar-menu">
+    <ul class="sidebar-menu" (click)="layout.closeSidebar()">
       <li
         class="menu-item"
         [class.active]="common.activeMenuItem === '/dashboard'"

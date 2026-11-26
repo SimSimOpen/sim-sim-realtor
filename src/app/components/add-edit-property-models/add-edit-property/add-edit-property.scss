@@ -3,6 +3,27 @@
   overflow-y: auto;
 }
 
+@media (max-width: 639.98px) {
+  .add-property-component {
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+
+    > main {
+      flex: 1 0 auto;
+    }
+
+    // Keep Cancel / Continue / Publish in reach while scrolling a long form.
+    > footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: #f3f4f6;
+    }
+  }
+}
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.5;

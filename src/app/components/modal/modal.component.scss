@@ -1,1 +1,7 @@
-
+// On phones the modal fills the screen; its content (forms, views) scrolls inside it.
+@media (max-width: 639.98px) {
+  .modal-panel {
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}

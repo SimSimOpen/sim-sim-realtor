@@ -1,12 +1,12 @@
 <div class="add-property-component">
-  <header class="border-b border-gray-300 flex justify-between p-6 items-center">
+  <header class="border-b border-gray-300 flex justify-between gap-3 p-4 sm:p-6 items-center">
     <div>
-      <h1 class="text-xl font-bold">{{ (isEditing ? 'secondHand.editTitle' : 'secondHand.addTitle') | t }}</h1>
+      <h1 class="text-lg sm:text-xl font-bold">{{ (isEditing ? 'secondHand.editTitle' : 'secondHand.addTitle') | t }}</h1>
       <span class="text-sm text-gray-500">
         {{ (steps === 1 ? 'secondHand.step1' : 'secondHand.step2') | t }}
       </span>
     </div>
-    <div class="flex items-center gap-2 mr-12">
+    <div class="flex items-center gap-2 mr-10 sm:mr-12 shrink-0">
       <span
         class="flex items-center justify-center w-8 h-8 rounded-full text-sm"
         [ngClass]="steps === 1 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'"
@@ -21,7 +21,7 @@
     </div>
   </header>
 
-  <main class="p-6">
+  <main class="p-4 sm:p-6">
     @if (steps === 1) {
       <div class="flex flex-col items-center gap-6">
         <div class="text-center">
@@ -44,7 +44,7 @@
       <form [formGroup]="form" class="w-full flex flex-col gap-6">
         <!-- Condition only: second-hand items are always for sale, so there is no offer-type choice. -->
         <div class="flex flex-wrap gap-3">
-          <div class="flex gap-3">
+          <div class="flex flex-wrap gap-2 sm:gap-3">
             @for (condition of conditions; track condition) {
               <button
                 type="button"
@@ -60,7 +60,7 @@
 
         <section>
           <h6 class="text-lg font-semibold">{{ 'secondHand.item' | t }}</h6>
-          <div class="grid grid-cols-4 gap-5 mt-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 mt-4">
             <label class="flex flex-col text-sm">
               <span class="mb-1">{{ 'secondHand.subCategory' | t }} *</span>
               <select class="field" formControlName="subCategory">
@@ -101,7 +101,7 @@
 
         <section>
           <h6 class="text-lg font-semibold">{{ 'addEdit.location' | t }}</h6>
-          <div class="grid grid-cols-3 gap-5 mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-4">
             <label class="flex flex-col text-sm">
               <span class="mb-1">{{ 'addEdit.region' | t }}</span>
               <select class="field" (change)="onRegionChange($any($event.target).value)">
@@ -149,9 +149,9 @@
     }
   </main>
 
-  <footer class="border-t border-gray-300 p-6">
+  <footer class="border-t border-gray-300 p-4 sm:p-6">
     @if (steps === 1) {
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center gap-3">
         <span class="text-sm text-gray-500">
           @if (!canContinue) {
             <span class="text-red-500">{{ 'secondHand.minPhotos' | t }}</span>
@@ -168,13 +168,13 @@
         </button>
       </div>
     } @else {
-      <div class="flex justify-between">
+      <div class="flex flex-wrap gap-2 justify-between">
         <button
           type="button"
           class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-200"
           (click)="previousStep()"
         >
-          ← {{ 'addEdit.backToPhotos' | t }}
+          ←<span class="hidden sm:inline"> {{ 'addEdit.backToPhotos' | t }}</span>
         </button>
         <div class="flex gap-2">
           <button

@@ -7,6 +7,7 @@ import { AuthService } from '../../account/auth.service';
 import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 import { BrandMark } from '../brand-mark';
 import { EnvironmentTs } from '../../environments/environment';
+import { LayoutService } from '../../shared/services/layout.service';
 
 @Component({
   selector: 'app-sidebar-menu',
@@ -21,6 +22,8 @@ export class SidebarMenu {
   readonly chat = inject(ChatService);
   /** Open complaints about listings, for the Complaints badge (admins only). */
   readonly reports = inject(ReportService);
+  /** Closes the mobile drawer once an entry is picked. */
+  readonly layout = inject(LayoutService);
 
   constructor(
     public common: Common,

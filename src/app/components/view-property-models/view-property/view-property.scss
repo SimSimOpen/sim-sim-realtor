@@ -3,6 +3,13 @@
   overflow-y: auto;
 }
 
+@media (max-width: 639.98px) {
+  .view-property-component {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
 .hide-scrollbar {
   // For Firefox
   scrollbar-width: none; // hides scrollbar

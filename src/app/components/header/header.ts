@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AuthService } from '../../account/auth.service';
 import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 import { LanguageSwitcher } from '../../shared/i18n/language-switcher';
+import { LayoutService } from '../../shared/services/layout.service';
 
 @Component({
   selector: 'app-header',
@@ -11,6 +12,7 @@ import { LanguageSwitcher } from '../../shared/i18n/language-switcher';
 })
 export class Header {
   username: string = 'Thomas Anderson';
+  readonly layout = inject(LayoutService);
 
   constructor(private authService: AuthService) {
     const storedUsername = authService.getUsername();
