@@ -1,3 +1,4 @@
+import { BookingAlertsCard } from '../../components/booking-alerts-card';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { AuthService } from '../../account/auth.service';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -17,7 +18,7 @@ const AVATAR_POLL_MS = 1000;
 
 @Component({
   selector: 'app-settings',
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, TelegramUsernameField],
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, TelegramUsernameField, BookingAlertsCard],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

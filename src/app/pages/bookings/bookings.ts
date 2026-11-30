@@ -6,6 +6,7 @@ import { I18nService } from '../../shared/i18n/i18n.service';
 import { TranslationKey } from '../../shared/i18n/translations';
 import { Booking, BookingService, BookingStatus } from '../../shared/services/booking.service';
 import { SseService } from '../../shared/services/sse.service';
+import { BookingAlertsCard } from '../../components/booking-alerts-card';
 
 const PAGE_SIZE = 20;
 type View = 'upcoming' | 'history';
@@ -22,7 +23,7 @@ const STATUS_STYLE: Record<BookingStatus, { label: TranslationKey; cls: string }
 /** Appointment requests for the agent's services: the web twin of the app's "Requests" tab. */
 @Component({
   selector: 'app-bookings',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, BookingAlertsCard],
   template: `
     <div class="mx-auto w-full max-w-3xl px-4 sm:px-8 py-5 sm:py-10">
       <section class="flex flex-wrap items-end justify-between gap-3 mb-5">
@@ -37,6 +38,8 @@ const STATUS_STYLE: Record<BookingStatus, { label: TranslationKey; cls: string }
           {{ 'booking.myServices' | t }}
         </button>
       </section>
+
+      <div class="mb-4"><app-booking-alerts-card [compact]="true" /></div>
 
       <!-- Segmented control, as in the app. -->
       <div class="grid grid-cols-2 rounded-full border border-gray-300 bg-white p-0.5 mb-4 text-sm">

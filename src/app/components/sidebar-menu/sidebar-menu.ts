@@ -11,6 +11,7 @@ import { EnvironmentTs } from '../../environments/environment';
 import { LayoutService } from '../../shared/services/layout.service';
 import { BookingService } from '../../shared/services/booking.service';
 import { SseService } from '../../shared/services/sse.service';
+import { BookingAlertsService } from '../../shared/services/booking-alerts.service';
 
 @Component({
   selector: 'app-sidebar-menu',
@@ -41,6 +42,7 @@ export class SidebarMenu {
     this.chat.reload();
     if (this.isAdmin) this.reports.refreshOpenCount();
     this.bookings.refreshPendingCount();
+    inject(BookingAlertsService).start();
     this.sse.booking$.pipe(takeUntilDestroyed()).subscribe(() => this.bookings.refreshPendingCount());
   }
 
