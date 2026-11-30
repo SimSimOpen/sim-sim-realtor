@@ -22,7 +22,6 @@ import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 import { I18nService } from '../../shared/i18n/i18n.service';
 import { AgentDirectoryService } from '../../shared/services/agent-directory.service';
 import { ListingAgentCell } from '../../components/listing-agent-cell';
-import { WorkingHoursEditor } from '../../components/services-models/working-hours/working-hours';
 import { BookingService, bookingOn, Schedule } from '../../shared/services/booking.service';
 
 const PAGE_SIZE = 10;
@@ -38,7 +37,6 @@ const PAGE_SIZE = 10;
     ConfirmDelete,
     AddEditServices,
     ViewServices,
-    WorkingHoursEditor,
     TranslatePipe,
   ],
   templateUrl: './services.html',
@@ -77,8 +75,8 @@ export class Services implements OnInit, OnDestroy {
 
   /** Working hours of the listed services, for the "Booking on/off" badge. */
   readonly schedules = signal<Record<number, Schedule>>({});
-  /** The service whose working hours are open in the editor. */
-  readonly hoursFor = signal<{ id: number; title: string } | null>(null);
+  /** The form opens scrolled to the working hours (from a row's calendar button). */
+  focusHours = false;
 
   ngOnInit() {
     this.agentDirectory.load();
@@ -139,12 +137,10 @@ export class Services implements OnInit, OnDestroy {
     return bookingOn(this.schedules()[item.id]);
   }
 
-  openHours(item: { id: number; title?: string | null }) {
-    this.hoursFor.set({ id: item.id, title: item.title || `#${item.id}` });
-  }
-
-  onHoursChanged(id: number, schedule: Schedule) {
-    this.schedules.update((m) => ({ ...m, [id]: schedule }));
+  /** Working hours live in the service form, so this opens it at that section. */
+  openHours(item: ServiceItem) {
+    this.edit(item);
+    this.focusHours = true;
   }
 
   onFilterChange(field: 'listingStatus' | 'kind' | 'category', value: string) {
@@ -181,6 +177,7 @@ export class Services implements OnInit, OnDestroy {
   }
 
   openAdd() {
+    this.focusHours = false;
     this.productState.clearEditing();
     this.isAddEditVisible = true;
   }
@@ -191,6 +188,7 @@ export class Services implements OnInit, OnDestroy {
   }
 
   edit(item: ServiceItem) {
+    this.focusHours = false;
     // The shared photo components read id and medias from the editing slot.
     this.productState.startEditing(item as unknown as Property);
     this.isAddEditVisible = true;

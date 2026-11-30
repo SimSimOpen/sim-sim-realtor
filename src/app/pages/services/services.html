@@ -306,9 +306,9 @@
 <app-modal [isVisible]="isAddEditVisible" (close)="closeModals()" [closeOnBackdropClick]="true">
   @if (isAddEditVisible) {
     <app-add-edit-services
+      [focusHours]="focusHours"
       (closeModal)="closeModals()"
       (saved)="refresh()"
-      (published)="hoursFor.set($event)"
     ></app-add-edit-services>
   }
 </app-modal>
@@ -332,14 +332,3 @@
   (confirm)="confirmDelete()"
   (cancel)="cancelDelete()"
 ></app-confirm-delete>
-
-<app-modal [isVisible]="!!hoursFor()" (close)="hoursFor.set(null)" [closeOnBackdropClick]="true">
-  @if (hoursFor(); as h) {
-    <app-working-hours
-      [listingId]="h.id"
-      [title]="h.title"
-      (closeModal)="hoursFor.set(null)"
-      (changed)="onHoursChanged(h.id, $event)"
-    ></app-working-hours>
-  }
-</app-modal>

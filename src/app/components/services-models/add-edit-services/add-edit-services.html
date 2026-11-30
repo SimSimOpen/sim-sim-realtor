@@ -1,32 +1,18 @@
 <div class="add-property-component">
-  <header class="border-b border-gray-300 flex justify-between gap-3 p-4 sm:p-6 items-center">
-    <div>
-      <h1 class="text-lg sm:text-xl font-bold">{{ (isEditing ? 'services.editTitle' : 'services.addTitle') | t }}</h1>
-      <span class="text-sm text-gray-500">
-        {{ (steps === 1 ? 'services.step1' : 'services.step2') | t }}
-      </span>
-    </div>
-    <div class="flex items-center gap-2 mr-10 sm:mr-12 shrink-0">
-      <span
-        class="flex items-center justify-center w-8 h-8 rounded-full text-sm"
-        [ngClass]="steps === 1 ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'"
-        >1</span
-      >
-      <span class="w-12 h-0.5 bg-gray-300"></span>
-      <span
-        class="flex items-center justify-center w-8 h-8 rounded-full text-sm"
-        [ngClass]="steps === 2 ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-500'"
-        >2</span
-      >
-    </div>
+  <header class="border-b border-gray-300 p-4 sm:p-6 pr-14">
+    <h1 class="text-lg sm:text-xl font-bold">{{ (isEditing ? 'services.editTitle' : 'services.addTitle') | t }}</h1>
+    <span class="text-sm text-gray-500">{{ 'services.onePageHint' | t }}</span>
   </header>
 
   <main class="p-4 sm:p-6">
-    @if (steps === 1) {
-      <div class="flex flex-col items-center gap-6">
-        <div class="text-center">
-          <div class="font-semibold">{{ 'services.photosTitle' | t }}</div>
-          <span class="text-sm text-gray-500">{{ 'services.photosSubtitle' | t }}</span>
+    <div class="w-full flex flex-col gap-6">
+      <!-- Photos first, on the same page: optional for a service. -->
+      <section class="flex flex-col items-center gap-4 rounded-xl border border-gray-200 p-4">
+        <div class="self-start">
+          <h6 class="text-lg font-semibold">{{ 'services.photosTitle' | t }}</h6>
+          <span class="text-sm text-gray-500">
+            {{ 'services.photosOptional' | t }}{{ 'upload.uploadedFiles' | t: { count: photoCount } }}
+          </span>
         </div>
         <app-listing-owner-picker></app-listing-owner-picker>
         @if (selectMethod === '') {
@@ -37,10 +23,10 @@
           <app-upload-from-mobile (changeMethod)="changeMethod('')"></app-upload-from-mobile>
         }
         @if (photoCount > 0 && selectMethod === '') {
-          <div class="my-6"><app-uploaded-files></app-uploaded-files></div>
+          <app-uploaded-files></app-uploaded-files>
         }
-      </div>
-    } @else {
+      </section>
+
       <form [formGroup]="form" class="w-full flex flex-col gap-6">
         <!-- The one thing only services has: which side of the market the poster is on. -->
         <section>
@@ -152,53 +138,36 @@
           ></app-yandex-map>
         </section>
       </form>
-    }
+
+      <app-working-hours [listingId]="initialId"></app-working-hours>
+    </div>
   </main>
 
-  <footer class="border-t border-gray-300 p-4 sm:p-6">
-    @if (steps === 1) {
-      <div class="flex justify-between items-center gap-3">
-        <span class="text-sm text-gray-500">
-          <!-- Unlike second-hand, a service may be published without any photo at all. -->
-          <span class="text-gray-500">{{ 'services.photosOptional' | t }}</span>
-          {{ 'upload.uploadedFiles' | t: { count: photoCount } }}
-        </span>
-        <button
-          type="button"
-          class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm cursor-pointer hover:bg-blue-700"
-          (click)="nextStep()"
-        >
-          {{ 'services.continue' | t }}
-        </button>
-      </div>
-    } @else {
-      <div class="flex flex-wrap gap-2 justify-between">
-        <button
-          type="button"
-          class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-200"
-          (click)="previousStep()"
-        >
-          ←<span class="hidden sm:inline"> {{ 'addEdit.backToPhotos' | t }}</span>
-        </button>
-        <div class="flex gap-2">
-          <button
-            type="button"
-            [disabled]="saving"
-            class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-200"
-            (click)="save('draft')"
-          >
-            {{ 'addEdit.saveDraft' | t }}
-          </button>
-          <button
-            type="button"
-            [disabled]="saving"
-            class="px-3 py-2 rounded-md bg-blue-600 shadow-sm text-white text-sm cursor-pointer hover:bg-blue-700"
-            (click)="save('publish')"
-          >
-            {{ 'services.publish' | t }}
-          </button>
-        </div>
-      </div>
-    }
+  <footer class="border-t border-gray-300 p-4 sm:px-6 bg-white sticky bottom-0">
+    <div class="flex flex-wrap gap-2 justify-end">
+      <button
+        type="button"
+        class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-100 mr-auto"
+        (click)="closeModal.emit()"
+      >
+        {{ 'common.cancel' | t }}
+      </button>
+      <button
+        type="button"
+        [disabled]="saving"
+        class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-100 disabled:opacity-60"
+        (click)="save('draft')"
+      >
+        {{ 'addEdit.saveDraft' | t }}
+      </button>
+      <button
+        type="button"
+        [disabled]="saving"
+        class="px-4 py-2 rounded-md bg-blue-700 shadow-sm text-white text-sm font-semibold cursor-pointer hover:bg-blue-800 disabled:opacity-60"
+        (click)="save('publish')"
+      >
+        {{ (saving ? 'common.loading' : 'services.publish') | t }}
+      </button>
+    </div>
   </footer>
 </div>

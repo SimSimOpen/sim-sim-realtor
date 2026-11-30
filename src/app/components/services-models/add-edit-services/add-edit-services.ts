@@ -1,4 +1,19 @@
-import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, signal } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  inject,
+  AfterViewInit,
+  ElementRef,
+  Input,
+  OnInit,
+  Output,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { Observable, of, map, switchMap, tap } from 'rxjs';
+import { WorkingHoursEditor } from '../working-hours/working-hours';
+import { BookingService } from '../../../shared/services/booking.service';
 import { ListingOwnerPicker } from '../../add-edit-property-models/listing-owner-picker';
 import { ListingOwnerService } from '../../../shared/services/listing-owner.service';
 import { CommonModule } from '@angular/common';
@@ -39,17 +54,28 @@ const DEFAULT_POINT = { latitude: 41.2995, longitude: 69.2401 };
     RichTextEditor,
     YandexMapComponent,
     MoneyFormatDirective,
+    WorkingHoursEditor,
     TranslatePipe,
   ],
   templateUrl: './add-edit-services.html',
   styleUrl: '../../add-edit-property-models/add-edit-property/add-edit-property.scss',
 })
-export class AddEditServices implements OnInit {
+export class AddEditServices implements OnInit, AfterViewInit {
   private listingOwner = inject(ListingOwnerService);
   @Output() closeModal = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
-  /** A published service is bookable only with working hours, so the page opens them next. */
-  @Output() published = new EventEmitter<{ id: number; title: string }>();
+  /** Working hours are part of the same page and saved together with the listing. */
+  @ViewChild(WorkingHoursEditor) hours?: WorkingHoursEditor;
+  @ViewChild(WorkingHoursEditor, { read: ElementRef }) hoursEl?: ElementRef<HTMLElement>;
+  /** Opened from a row's working-hours button: show that section first. */
+  @Input() focusHours = false;
+
+  ngAfterViewInit() {
+    if (this.focusHours) {
+      setTimeout(() => this.hoursEl?.nativeElement.scrollIntoView({ block: 'start' }), 150);
+    }
+  }
+  private booking = inject(BookingService);
 
   private fb = inject(FormBuilder);
   private itemApi = inject(ServicesApiService);
@@ -70,7 +96,8 @@ export class AddEditServices implements OnInit {
   readonly seeking = ServiceKind.SEEKING;
 
   isEditing = false;
-  steps: 1 | 2 = 1;
+  /** Id of the listing when the form opened, for loading its saved hours. */
+  initialId: number | null = null;
   selectMethod: 'computer' | 'mobile' | '' = '';
   saving = false;
 
@@ -99,6 +126,7 @@ export class AddEditServices implements OnInit {
   ngOnInit() {
     const item = this.editing() as unknown as ServiceItem | null;
     this.isEditing = !!item?.id;
+    this.initialId = item?.id ?? null;
     if (item) this.fillForm(item);
     this.locationService.getRegions().subscribe((regions) => {
       this.regions = regions;
@@ -218,58 +246,54 @@ export class AddEditServices implements OnInit {
     this.selectMethod = method;
   }
 
-  nextStep() {
-    if (this.editing()?.id) {
-      this.steps = 2;
-      return;
-    }
-    // Photos can be added later, so a listing may start as an empty draft.
-    this.itemApi.createDraft(this.listingOwner.agentId()).subscribe({
-      next: (item) => {
-        this.productState.startEditing(item as unknown as Property);
-        this.steps = 2;
-        this.ctr.detectChanges();
-      },
-      error: () => this.toastr.error(this.i18n.t('upload.draftError'), this.i18n.t('common.error')),
-    });
-  }
-
-  previousStep() {
-    this.steps = 1;
+  /** The listing exists once a photo is uploaded; otherwise it is created on save. */
+  private ensureDraft(): Observable<number> {
+    const id = this.editing()?.id;
+    if (id) return of(id);
+    return this.itemApi.createDraft(this.listingOwner.agentId()).pipe(
+      tap((item) => this.productState.startEditing(item as unknown as Property)),
+      map((item) => item.id),
+    );
   }
 
   save(action: 'draft' | 'publish') {
-    const id = this.editing()?.id;
-    if (!id || this.saving) return;
-    if (action === 'draft') {
-      this.submit(id, ListingStatus.DRAFT);
-      return;
-    }
+    if (this.saving) return;
     // Only the title is required: the price may be left out and reads as "Negotiable".
-    if (!this.form.value.title?.trim()) {
+    if (action === 'publish' && !this.form.value.title?.trim()) {
       this.toastr.error(this.i18n.t('services.requiredFields'), this.i18n.t('common.error'));
       return;
     }
-    this.submit(id, ListingStatus.ACTIVE);
-  }
-
-  private submit(id: number, listingStatus: ListingStatus) {
+    const hoursError = this.hours?.validate();
+    if (hoursError) {
+      this.toastr.error(hoursError, this.i18n.t('common.error'));
+      return;
+    }
+    const status = action === 'publish' ? ListingStatus.ACTIVE : ListingStatus.DRAFT;
     this.saving = true;
-    this.itemApi.update(id, this.toRequest(listingStatus)).subscribe({
-      next: () => {
-        this.saving = false;
-        this.toastr.success(this.i18n.t('services.saved'));
-        this.saved.emit();
-        this.closeModal.emit();
-        if (listingStatus === ListingStatus.ACTIVE) {
-          this.published.emit({ id, title: this.form.value.title?.trim() ?? '' });
-        }
-      },
-      error: () => {
-        this.saving = false;
-        this.toastr.error(this.i18n.t('services.saveError'), this.i18n.t('common.error'));
-      },
-    });
+    this.ensureDraft()
+      .pipe(
+        switchMap((id) =>
+          this.itemApi.update(id, this.toRequest(status)).pipe(
+            switchMap(() => {
+              const schedule = this.hours?.value(id);
+              return schedule ? this.booking.saveSchedule(id, schedule) : of(null);
+            }),
+          ),
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.saving = false;
+          this.toastr.success(this.i18n.t('services.saved'));
+          this.saved.emit();
+          this.closeModal.emit();
+        },
+        error: () => {
+          this.saving = false;
+          this.toastr.error(this.i18n.t('services.saveError'), this.i18n.t('common.error'));
+          this.ctr.detectChanges();
+        },
+      });
   }
 
   private toRequest(listingStatus: ListingStatus): ServiceRequest {

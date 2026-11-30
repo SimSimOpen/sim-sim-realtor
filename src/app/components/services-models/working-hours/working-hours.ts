@@ -1,6 +1,5 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, inject, Input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ToastrService } from 'ngx-toastr';
 import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 import { I18nService } from '../../../shared/i18n/i18n.service';
 import { TranslationKey } from '../../../shared/i18n/translations';
@@ -23,54 +22,42 @@ interface DayRow {
   to: string;
 }
 
+/**
+ * Working hours as one section of the service form: the form saves them together with the
+ * listing, so adding a bookable service is a single page.
+ */
 @Component({
   selector: 'app-working-hours',
   imports: [FormsModule, TranslatePipe],
   template: `
-    <div class="flex flex-col max-h-[90dvh] w-full sm:w-[560px]">
-      <header class="border-b border-gray-300 p-4 sm:p-6 pr-14">
-        <h1 class="text-lg sm:text-xl font-bold">{{ 'booking.workingHours' | t }}</h1>
-        @if (title) {
-          <span class="text-sm text-gray-500 line-clamp-1">{{ title }}</span>
-        }
-      </header>
+    <section class="flex flex-col gap-4">
+      <div>
+        <h6 class="text-lg font-semibold">{{ 'booking.workingHours' | t }}</h6>
+      </div>
 
-      <main class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5">
-        @if (loadError()) {
-          <div class="text-center py-8">
-            <p class="text-gray-600 mb-3">{{ 'booking.loadError' | t }}</p>
-            <button
-              type="button"
-              class="px-4 py-2 rounded-md border border-gray-300 text-sm hover:bg-gray-100 cursor-pointer"
-              (click)="load()"
-            >
-              {{ 'common.retry' | t }}
-            </button>
+      @if (!loaded()) {
+        <div class="text-sm text-gray-500 py-4">{{ 'common.loading' | t }}</div>
+      } @else {
+        <div class="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4">
+          <div class="flex-1">
+            <div class="font-semibold text-sm text-gray-900">{{ 'booking.accept' | t }}</div>
+            <div class="text-xs text-gray-500 mt-0.5">{{ 'booking.acceptBody' | t }}</div>
           </div>
-        } @else if (!loaded()) {
-          <div class="text-center text-gray-500 py-10">{{ 'common.loading' | t }}</div>
-        } @else {
-          <section
-            class="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="enabled"
+            class="switch"
+            [class.on]="enabled"
+            (click)="enabled = !enabled"
           >
-            <div class="flex-1">
-              <div class="font-semibold text-sm text-gray-900">{{ 'booking.accept' | t }}</div>
-              <div class="text-xs text-gray-500 mt-0.5">{{ 'booking.acceptBody' | t }}</div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              [attr.aria-checked]="enabled"
-              class="switch"
-              [class.on]="enabled"
-              (click)="enabled = !enabled; dirty()"
-            >
-              <span></span>
-            </button>
-          </section>
+            <span></span>
+          </button>
+        </div>
 
-          <section>
-            <h6 class="font-semibold text-sm mb-2">{{ 'booking.slotLength' | t }}</h6>
+        @if (enabled) {
+          <div>
+            <div class="text-sm font-medium mb-2">{{ 'booking.slotLength' | t }}</div>
             <div class="flex flex-wrap gap-2">
               @for (m of slotLengths; track m) {
                 <button
@@ -81,17 +68,17 @@ interface DayRow {
                       ? 'bg-blue-700 border-blue-700 text-white'
                       : 'bg-white border-gray-300 text-gray-700 hover:border-blue-400'
                   "
-                  (click)="slotMinutes = m; dirty()"
+                  (click)="slotMinutes = m"
                 >
                   {{ 'booking.minutes' | t: { count: m } }}
                 </button>
               }
             </div>
-          </section>
+          </div>
 
-          <section>
-            <h6 class="font-semibold text-sm mb-2">{{ 'booking.week' | t }}</h6>
-            <div class="rounded-xl border border-gray-200 bg-white shadow-sm divide-y divide-gray-100">
+          <div>
+            <div class="text-sm font-medium mb-2">{{ 'booking.week' | t }}</div>
+            <div class="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
               @for (d of days; track d.day) {
                 <div class="flex items-center gap-2 px-3 sm:px-4 py-2.5 min-h-14">
                   <span class="w-24 sm:w-28 shrink-0 font-medium text-sm text-gray-900">
@@ -103,7 +90,6 @@ interface DayRow {
                         type="time"
                         class="time-box"
                         [(ngModel)]="d.from"
-                        (ngModelChange)="dirty()"
                         [attr.aria-label]="('booking.opens' | t) + ' ' + (dayLabel(d.day) | t)"
                       />
                       <span class="text-gray-400">–</span>
@@ -111,7 +97,6 @@ interface DayRow {
                         type="time"
                         class="time-box"
                         [(ngModel)]="d.to"
-                        (ngModelChange)="dirty()"
                         [attr.aria-label]="('booking.closes' | t) + ' ' + (dayLabel(d.day) | t)"
                       />
                     </div>
@@ -126,41 +111,17 @@ interface DayRow {
                     [attr.aria-label]="dayLabel(d.day) | t"
                     class="switch shrink-0"
                     [class.on]="d.open"
-                    (click)="d.open = !d.open; dirty()"
+                    (click)="d.open = !d.open"
                   >
                     <span></span>
                   </button>
                 </div>
               }
             </div>
-          </section>
+          </div>
         }
-      </main>
-
-      <footer class="border-t border-gray-300 p-4 sm:px-6 bg-white">
-        @if (error()) {
-          <p class="text-sm text-red-600 mb-2">{{ error() }}</p>
-        }
-        <div class="flex gap-2 justify-end">
-          <button
-            type="button"
-            class="px-4 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-100"
-            (click)="closeModal.emit()"
-          >
-            {{ 'common.close' | t }}
-          </button>
-          <button
-            type="button"
-            [disabled]="saving() || !loaded()"
-            class="px-5 py-2 rounded-md text-white text-sm font-semibold shadow-sm cursor-pointer disabled:opacity-60 flex-1 sm:flex-none"
-            [class]="saved() ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-700 hover:bg-blue-800'"
-            (click)="save()"
-          >
-            {{ (saving() ? 'common.loading' : saved() ? 'booking.saved' : 'booking.save') | t }}
-          </button>
-        </div>
-      </footer>
-    </div>
+      }
+    </section>
   `,
   styles: `
     .switch {
@@ -207,38 +168,36 @@ interface DayRow {
   `,
 })
 export class WorkingHoursEditor implements OnInit {
-  @Input({ required: true }) listingId!: number;
-  @Input() title = '';
-  @Output() closeModal = new EventEmitter<void>();
-  @Output() changed = new EventEmitter<Schedule>();
+  /** The listing being edited; null for a new one, which starts from the default week. */
+  @Input() listingId: number | null = null;
 
   private api = inject(BookingService);
   private i18n = inject(I18nService);
-  private toastr = inject(ToastrService);
 
   readonly slotLengths = SLOT_LENGTHS;
   readonly loaded = signal(false);
-  readonly loadError = signal(false);
-  readonly saving = signal(false);
-  readonly saved = signal(false);
-  readonly error = signal<string | null>(null);
 
   enabled = true;
   slotMinutes = 30;
   days: DayRow[] = [];
 
   ngOnInit() {
-    this.load();
-  }
-
-  load() {
-    this.loadError.set(false);
+    const empty: Schedule = { enabled: false, slotMinutes: 30, hours: [] };
+    if (this.listingId == null) {
+      this.apply(empty);
+      this.loaded.set(true);
+      return;
+    }
     this.api.getSchedule(this.listingId).subscribe({
       next: (s) => {
         this.apply(s);
         this.loaded.set(true);
       },
-      error: () => this.loadError.set(true),
+      // Unreadable: start from the default week rather than block the form.
+      error: () => {
+        this.apply(empty);
+        this.loaded.set(true);
+      },
     });
   }
 
@@ -259,39 +218,25 @@ export class WorkingHoursEditor implements OnInit {
     return `booking.day.${day}` as TranslationKey;
   }
 
-  dirty() {
-    this.saved.set(false);
-    this.error.set(null);
+  /** An error message for the form, or null when the hours can be saved. */
+  validate(): string | null {
+    if (!this.loaded() || !this.enabled) return null;
+    const bad = this.days.find((d) => d.open && !(d.from && d.to && d.to > d.from));
+    return bad
+      ? this.i18n.t('booking.badHours', { day: this.i18n.t(this.dayLabel(bad.day)) })
+      : null;
   }
 
-  save() {
-    const bad = this.days.find((d) => d.open && !(d.from && d.to && d.to > d.from));
-    if (bad) {
-      this.error.set(this.i18n.t('booking.badHours', { day: this.i18n.t(this.dayLabel(bad.day)) }));
-      return;
-    }
-    this.saving.set(true);
-    this.error.set(null);
-    const body: Schedule = {
-      listingId: this.listingId,
+  /** Null while still loading, so a slow read never overwrites saved hours with defaults. */
+  value(listingId: number): Schedule | null {
+    if (!this.loaded()) return null;
+    return {
+      listingId,
       enabled: this.enabled,
       slotMinutes: this.slotMinutes,
       hours: this.days
         .filter((d) => d.open)
         .map((d) => ({ dayOfWeek: d.day, openTime: d.from, closeTime: d.to })),
     };
-    this.api.saveSchedule(this.listingId, body).subscribe({
-      next: (s) => {
-        this.apply(s);
-        this.saving.set(false);
-        this.saved.set(true);
-        this.toastr.success(this.i18n.t('booking.saved'));
-        this.changed.emit(s);
-      },
-      error: () => {
-        this.saving.set(false);
-        this.error.set(this.i18n.t('booking.saveError'));
-      },
-    });
   }
 }

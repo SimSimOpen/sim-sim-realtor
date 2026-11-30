@@ -729,6 +729,7 @@ export const en = {
   'alerts.enable': "Turn on",
   'alerts.sound': "Sound",
   'alerts.soundBody': "Play a short sound when a request arrives.",
+  'services.onePageHint': "Photos, details and working hours — all on this page.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -1462,6 +1463,7 @@ export const uz: Record<TranslationKey, string> = {
   'alerts.enable': "Yoqish",
   'alerts.sound': "Ovoz",
   'alerts.soundBody': "Soʻrov kelganda qisqa ovoz chalinadi.",
+  'services.onePageHint': "Rasmlar, maʼlumotlar va ish vaqti — barchasi shu sahifada.",
 };
 
 export const ru: Record<TranslationKey, string> = {
@@ -2189,4 +2191,5 @@ export const ru: Record<TranslationKey, string> = {
   'alerts.enable': "Включить",
   'alerts.sound': "Звук",
   'alerts.soundBody': "Короткий сигнал при новой заявке.",
+  'services.onePageHint': "Фото, детали и график работы — всё на одной странице.",
 };
