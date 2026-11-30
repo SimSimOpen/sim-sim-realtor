@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, inject } from '@angular/core';
 import { ChatService } from '../../shared/services/chat.service';
 import { ReportService } from '../../shared/services/report.service';
@@ -8,6 +9,8 @@ import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 import { BrandMark } from '../brand-mark';
 import { EnvironmentTs } from '../../environments/environment';
 import { LayoutService } from '../../shared/services/layout.service';
+import { BookingService } from '../../shared/services/booking.service';
+import { SseService } from '../../shared/services/sse.service';
 
 @Component({
   selector: 'app-sidebar-menu',
@@ -24,6 +27,9 @@ export class SidebarMenu {
   readonly reports = inject(ReportService);
   /** Closes the mobile drawer once an entry is picked. */
   readonly layout = inject(LayoutService);
+  /** Appointment requests waiting for an answer, for the Requests badge. */
+  readonly bookings = inject(BookingService);
+  private sse = inject(SseService);
 
   constructor(
     public common: Common,
@@ -34,6 +40,8 @@ export class SidebarMenu {
     this.isAdmin = this.authService.isAdminRole();
     this.chat.reload();
     if (this.isAdmin) this.reports.refreshOpenCount();
+    this.bookings.refreshPendingCount();
+    this.sse.booking$.pipe(takeUntilDestroyed()).subscribe(() => this.bookings.refreshPendingCount());
   }
 
   signOut() {

@@ -22,6 +22,8 @@ import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 import { I18nService } from '../../shared/i18n/i18n.service';
 import { AgentDirectoryService } from '../../shared/services/agent-directory.service';
 import { ListingAgentCell } from '../../components/listing-agent-cell';
+import { WorkingHoursEditor } from '../../components/services-models/working-hours/working-hours';
+import { BookingService, bookingOn, Schedule } from '../../shared/services/booking.service';
 
 const PAGE_SIZE = 10;
 
@@ -36,6 +38,7 @@ const PAGE_SIZE = 10;
     ConfirmDelete,
     AddEditServices,
     ViewServices,
+    WorkingHoursEditor,
     TranslatePipe,
   ],
   templateUrl: './services.html',
@@ -55,6 +58,7 @@ export class Services implements OnInit, OnDestroy {
   private ctr = inject(ChangeDetectorRef);
   public common = inject(Common);
   private route = inject(ActivatedRoute);
+  private booking = inject(BookingService);
   private router = inject(Router);
 
   readonly statuses = Object.values(ListingStatus);
@@ -70,6 +74,11 @@ export class Services implements OnInit, OnDestroy {
 
   isAddEditVisible = false;
   viewedItem: ServiceItem | null = null;
+
+  /** Working hours of the listed services, for the "Booking on/off" badge. */
+  readonly schedules = signal<Record<number, Schedule>>({});
+  /** The service whose working hours are open in the editor. */
+  readonly hoursFor = signal<{ id: number; title: string } | null>(null);
 
   ngOnInit() {
     this.agentDirectory.load();
@@ -110,10 +119,32 @@ export class Services implements OnInit, OnDestroy {
         this.items = page.content;
         this.totalPages = page.totalPages;
         this.totalCount = page.totalElements;
+        this.loadSchedules(page.content);
         this.ctr.detectChanges();
       },
       error: () => this.toast.error(this.i18n.t('services.loadError'), this.i18n.t('common.error')),
     });
+  }
+
+  private loadSchedules(items: ServiceItem[]) {
+    for (const item of items) {
+      this.booking.getSchedule(item.id).subscribe({
+        next: (s) => this.schedules.update((m) => ({ ...m, [item.id]: s })),
+        error: () => {},
+      });
+    }
+  }
+
+  bookingOn(item: ServiceItem): boolean {
+    return bookingOn(this.schedules()[item.id]);
+  }
+
+  openHours(item: { id: number; title?: string | null }) {
+    this.hoursFor.set({ id: item.id, title: item.title || `#${item.id}` });
+  }
+
+  onHoursChanged(id: number, schedule: Schedule) {
+    this.schedules.update((m) => ({ ...m, [id]: schedule }));
   }
 
   onFilterChange(field: 'listingStatus' | 'kind' | 'category', value: string) {

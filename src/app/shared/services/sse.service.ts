@@ -24,6 +24,9 @@ export class SseService {
   /** Raw JSON of `chat` events: new messages in the agent's listing chats. */
   private chatSubject = new Subject<string>();
   public chat$ = this.chatSubject.asObservable();
+  /** Raw JSON of `booking` events: a client asked for, or cancelled, an appointment. */
+  private bookingSubject = new Subject<string>();
+  public booking$ = this.bookingSubject.asObservable();
   /** Emits on every successful (re)connect, so listeners can catch up on what they missed. */
   private connectedSubject = new Subject<void>();
   public connected$ = this.connectedSubject.asObservable();
@@ -140,6 +143,10 @@ export class SseService {
         this.connectedSubject.next();
       });
     };
+
+    this.eventSource.addEventListener('booking', (event: any) => {
+      this.ngZone.run(() => this.bookingSubject.next(event.data));
+    });
 
     this.eventSource.addEventListener('chat', (event: any) => {
       this.ngZone.run(() => this.chatSubject.next(event.data));

@@ -48,6 +48,8 @@ export class AddEditServices implements OnInit {
   private listingOwner = inject(ListingOwnerService);
   @Output() closeModal = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
+  /** A published service is bookable only with working hours, so the page opens them next. */
+  @Output() published = new EventEmitter<{ id: number; title: string }>();
 
   private fb = inject(FormBuilder);
   private itemApi = inject(ServicesApiService);
@@ -259,6 +261,9 @@ export class AddEditServices implements OnInit {
         this.toastr.success(this.i18n.t('services.saved'));
         this.saved.emit();
         this.closeModal.emit();
+        if (listingStatus === ListingStatus.ACTIVE) {
+          this.published.emit({ id, title: this.form.value.title?.trim() ?? '' });
+        }
       },
       error: () => {
         this.saving = false;

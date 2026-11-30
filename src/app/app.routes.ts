@@ -58,6 +58,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/complaints/complaints').then((m) => m.Complaints),
       },
       {
+        path: 'bookings',
+        loadComponent: () => import('./pages/bookings/bookings').then((m) => m.Bookings),
+      },
+      {
         path: 'messages',
         loadComponent: () => import('./pages/messages/messages').then((m) => m.Messages),
       },
