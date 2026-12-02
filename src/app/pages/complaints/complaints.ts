@@ -49,7 +49,99 @@ const PAGE_SIZE = 20;
         </div>
       </section>
 
-      <section class="bg-white shadow-sm rounded-md overflow-x-auto">
+      <section class="md:hidden flex flex-col gap-2.5">
+        @for (r of reports(); track r.id) {
+          <article class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm flex flex-col gap-2 text-sm">
+            <div class="flex items-start gap-2">
+              <div class="min-w-0 flex-1">
+                @if (r.listingDeleted) {
+                  <div class="font-semibold text-gray-500">
+                    {{ r.listingTitle ?? ('complaints.listingGone' | t) }}
+                  </div>
+                } @else {
+                  <a
+                    class="font-semibold text-blue-700 hover:underline"
+                    [href]="listingUrl(r)"
+                    target="_blank"
+                    rel="noopener"
+                    >{{ r.listingTitle }}</a
+                  >
+                }
+                <div class="text-xs text-gray-500">
+                  {{ kindLabel(r.kind) }} #{{ r.listingId }}
+                  @if (r.listingDeleted) {
+                    · {{ 'complaints.deleted' | t }}
+                  } @else if (r.listingStatus) {
+                    · {{ common.formatEnum(r.listingStatus) }}
+                  }
+                  @if (r.agent) {
+                    · {{ 'complaints.agent' | t }}: {{ r.agent }}
+                  }
+                </div>
+              </div>
+              <span
+                class="shrink-0 inline-block rounded-full px-2 py-0.5 text-xs font-semibold"
+                [class.bg-amber-100]="r.status === 'OPEN'"
+                [class.text-amber-800]="r.status === 'OPEN'"
+                [class.bg-green-100]="r.status === 'RESOLVED'"
+                [class.text-green-800]="r.status === 'RESOLVED'"
+                [class.bg-gray-100]="r.status === 'DISMISSED'"
+                [class.text-gray-600]="r.status === 'DISMISSED'"
+                >{{ statusLabel(r.status) }}</span
+              >
+            </div>
+            <div>
+              <span
+                class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold"
+                [class]="reasonClass(r.reason)"
+                >{{ reasonLabel(r.reason) }}</span
+              >
+              @if (r.details) {
+                <p class="mt-1 whitespace-pre-line break-words text-gray-700">{{ r.details }}</p>
+              }
+            </div>
+            <div class="text-xs text-gray-500">
+              {{ 'complaints.reporter' | t }}: {{ r.reporter ?? '—' }} ·
+              {{ r.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+            </div>
+            <div class="flex justify-end gap-2">
+              @if (r.status === 'OPEN') {
+                <button
+                  type="button"
+                  class="rounded border border-gray-300 px-3 py-1.5 text-xs font-semibold hover:bg-gray-100 disabled:opacity-50"
+                  [disabled]="busyId() === r.id"
+                  (click)="setStatus(r, 'DISMISSED')"
+                >
+                  {{ 'complaints.dismiss' | t }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                  [disabled]="busyId() === r.id"
+                  (click)="setStatus(r, 'RESOLVED')"
+                >
+                  {{ 'complaints.resolve' | t }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="rounded border border-gray-300 px-3 py-1.5 text-xs font-semibold hover:bg-gray-100 disabled:opacity-50"
+                  [disabled]="busyId() === r.id"
+                  (click)="setStatus(r, 'OPEN')"
+                >
+                  {{ 'complaints.reopen' | t }}
+                </button>
+              }
+            </div>
+          </article>
+        } @empty {
+          <div class="p-8 text-center text-gray-500">
+            {{ (loading() ? 'common.loading' : 'complaints.empty') | t }}
+          </div>
+        }
+      </section>
+
+      <section class="bg-white shadow-sm rounded-md overflow-x-auto hidden md:block">
         <table class="w-full text-sm">
           <thead class="text-gray-500 text-xs uppercase border-b border-gray-300">
             <tr class="text-left">

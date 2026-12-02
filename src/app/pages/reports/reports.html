@@ -144,7 +144,20 @@
     <div class="px-6 py-4 border-b border-gray-100" data-id="element-988">
       <h3 class="text-lg font-medium text-gray-900" data-id="element-989">{{ 'reports.recent' | t }}</h3>
     </div>
-    <table class="w-full">
+    <div class="md:hidden flex flex-col gap-2.5 p-3 bg-gray-50">
+      @for (report of reports; track $index) {
+        <article class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm flex flex-col gap-1">
+          <div class="flex items-start gap-2">
+            <div class="font-semibold text-sm text-gray-900 flex-1 min-w-0">{{ report.name }}</div>
+            <span class="text-xs text-gray-600 shrink-0">{{ report.status }}</span>
+          </div>
+          <div class="text-xs text-gray-500">
+            {{ report.type }} · <span class="capitalize">{{ report.generatedBy }}</span> · {{ report.dateGenerated }}
+          </div>
+        </article>
+      }
+    </div>
+    <table class="w-full hidden md:table">
       <thead class="text-gray-500 text-xs text-light uppercase border-b border-gray-300">
         <tr class="text-left">
           <th>{{ 'reports.name' | t }}</th>

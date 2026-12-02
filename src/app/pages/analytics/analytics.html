@@ -162,7 +162,20 @@
     <div class="px-6 py-4 border-b border-gray-100" data-id="element-988">
       <h3 class="text-lg font-medium text-gray-900" data-id="element-989">{{ 'reports.recent' | t }}</h3>
     </div>
-    <table class="w-full">
+    <div class="md:hidden flex flex-col gap-2.5 p-3 bg-gray-50">
+      @for (item of analytics; track $index) {
+        <article class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm flex flex-col gap-1">
+          <div class="font-semibold text-sm text-gray-900">{{ item.property }}</div>
+          <div class="text-xs text-gray-500">{{ item.type }}</div>
+          <div class="grid grid-cols-3 gap-2 text-xs mt-1">
+            <div><div class="text-gray-400">{{ 'analytics.occupancy' | t }}</div><div class="font-medium text-gray-800">{{ item.occupancy }}</div></div>
+            <div><div class="text-gray-400">{{ 'analytics.revenueYtd' | t }}</div><div class="font-medium text-gray-800">{{ item.revenueYTD }}</div></div>
+            <div><div class="text-gray-400">{{ 'analytics.trend' | t }}</div><div class="font-medium text-gray-800">{{ item.trend }}</div></div>
+          </div>
+        </article>
+      }
+    </div>
+    <table class="w-full hidden md:table">
       <thead class="text-gray-500 text-xs text-light uppercase border-b border-gray-300">
         <tr class="text-left">
           <th>{{ 'table.property' | t }}</th>
