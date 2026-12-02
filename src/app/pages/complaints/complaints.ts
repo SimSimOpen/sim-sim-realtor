@@ -28,10 +28,10 @@ const PAGE_SIZE = 20;
   selector: 'app-complaints',
   imports: [DatePipe, TranslatePipe],
   template: `
-    <div class="p-6 space-y-6">
+    <div class="px-3 py-4 md:p-6 space-y-4 md:space-y-6">
       <section class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl text-black font-bold">{{ 'menu.complaints' | t }}</h1>
+          <h1 class="text-xl md:text-2xl text-black font-bold">{{ 'menu.complaints' | t }}</h1>
           <span class="text-gray-500">{{ 'complaints.subtitle' | t }}</span>
         </div>
         <div class="flex rounded-md border border-gray-300 overflow-hidden text-sm">

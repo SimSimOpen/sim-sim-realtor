@@ -30,8 +30,8 @@ const PAGE_SLUG: Record<ListingKind, string> = {
   selector: 'app-messages',
   imports: [DatePipe, FormsModule, TranslatePipe],
   template: `
-    <div class="p-4 sm:p-6">
-      <h1 class="text-2xl font-bold text-gray-900">{{ 'chat.title' | t }}</h1>
+    <div class="px-3 py-4 sm:p-6">
+      <h1 class="text-xl md:text-2xl font-bold text-gray-900">{{ 'chat.title' | t }}</h1>
       <p class="text-gray-500 mb-6">{{ 'chat.subtitle' | t }}</p>
 
       <div

@@ -1,7 +1,7 @@
 <div class="analytics-page">
   <section class="title flex justify-between">
     <div>
-      <h1 class="text-2xl text-black font-bold">{{ 'menu.analytics' | t }}</h1>
+      <h1 class="text-xl md:text-2xl text-black font-bold">{{ 'menu.analytics' | t }}</h1>
       <span>{{ 'analytics.subtitle' | t }}</span>
     </div>
   </section>
@@ -162,7 +162,7 @@
     <div class="px-6 py-4 border-b border-gray-100" data-id="element-988">
       <h3 class="text-lg font-medium text-gray-900" data-id="element-989">{{ 'reports.recent' | t }}</h3>
     </div>
-    <div class="min-[1500px]:hidden grid md:grid-cols-2 gap-2.5 p-3 bg-gray-50">
+    <div class="min-[1500px]:hidden grid md:grid-cols-2 gap-2.5 p-2 md:p-3 bg-gray-50">
       @for (item of analytics; track $index) {
         <article class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm flex flex-col gap-1">
           <div class="font-semibold text-sm text-gray-900">{{ item.property }}</div>

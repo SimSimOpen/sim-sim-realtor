@@ -1,7 +1,7 @@
 <div class="properties-page">
   <section class="title flex justify-between">
     <div>
-      <h1 class="text-2xl text-black font-bold">{{ 'properties.title' | t }}</h1>
+      <h1 class="text-xl md:text-2xl text-black font-bold">{{ 'properties.title' | t }}</h1>
       <span>{{ 'properties.subtitle' | t }}</span>
     </div>
     <div class="flex items-center">
@@ -107,7 +107,7 @@
     <div class="flex justify-end px-4 py-2 border-b border-gray-200">
       <app-price-currency-toggle />
     </div>
-    <div class="min-[1500px]:hidden grid md:grid-cols-2 gap-2.5 p-3 bg-gray-50">
+    <div class="min-[1500px]:hidden grid md:grid-cols-2 gap-2.5 p-2 md:p-3 bg-gray-50">
       @for (property of productStateService.properties(); track $index) {
         <article
           class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm flex flex-col gap-2.5"

@@ -96,3 +96,33 @@
   max-width: 100%;
   border-radius: 0.5rem;
 }
+
+/* Phones: the page shells (agents, reports, settings...) had 3rem side padding and 3rem title
+   margins, which squeezed the cards and pushed content down. Keep the cards wide, with a small
+   gutter on each side. */
+@media (max-width: 767.98px) {
+  .agents-page,
+  .reports-page,
+  .analytics-page,
+  .settings-page,
+  .products-page,
+  .properties-page,
+  .dashboard-page {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+  .agents-page .title,
+  .reports-page .title,
+  .analytics-page .title,
+  .settings-page .title,
+  .products-page .title,
+  .properties-page .title,
+  .dashboard-page .title {
+    margin-block: 1rem !important;
+  }
+  .agents-page .agents-table,
+  .reports-page .reports-table,
+  .analytics-page .analytics-table {
+    margin-top: 1rem;
+  }
+}

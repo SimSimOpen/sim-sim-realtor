@@ -25,10 +25,10 @@ const STATUS_STYLE: Record<BookingStatus, { label: TranslationKey; cls: string }
   selector: 'app-bookings',
   imports: [TranslatePipe, BookingAlertsCard],
   template: `
-    <div class="mx-auto w-full max-w-3xl px-4 sm:px-8 py-5 sm:py-10">
+    <div class="mx-auto w-full max-w-3xl px-3 sm:px-8 py-5 sm:py-10">
       <section class="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
-          <h1 class="text-2xl text-black font-bold">{{ 'booking.requests' | t }}</h1>
+          <h1 class="text-xl md:text-2xl text-black font-bold">{{ 'booking.requests' | t }}</h1>
           <span class="text-gray-600">{{ 'booking.requestsSubtitle' | t }}</span>
         </div>
         <button
