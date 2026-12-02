@@ -1,4 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, inject, Output, signal } from '@angular/core';
+import { map, Observable, of, switchMap, tap } from 'rxjs';
+import { ListingOwnerService } from '../../../shared/services/listing-owner.service';
 import { ListingOwnerPicker } from '../listing-owner-picker';
 import { UploadFromComputer } from '../upload-from-computer';
 import { SelectMethod } from '../select-method';
@@ -66,8 +68,12 @@ export class AddEditProperty {
   editingProperty = this.productStateService.editingProperty;
 
   selectMethod: 'computer' | 'mobile' | '' = '';
-  continueDetailsDisabled: boolean = true;
-  steps: 1 | 2 = 1;
+  saving = false;
+  private listingOwner = inject(ListingOwnerService);
+
+  get photoCount(): number {
+    return this.editingProperty()?.medias?.length ?? 0;
+  }
   amenities = amenitiesList;
   regions: Region[] = [];
   offerTypes = Object.values(OfferType).reverse();
@@ -96,7 +102,6 @@ export class AddEditProperty {
 
     if (property) {
       this.fillForm(property);
-      this.continueDetailsDisabled = true;
       this.locationService.getRegions().subscribe({
         next: (regions) => {
           this.regions = regions;
@@ -106,7 +111,6 @@ export class AddEditProperty {
       this.isEditingProperty = true;
     } else {
       this.resetForm();
-      this.steps = 1;
       this.selectMethod = '';
       this.fetchRegions();
       this.isEditingProperty = false;
@@ -218,14 +222,12 @@ export class AddEditProperty {
 
   resetForm(): void {
     this.propertyForm = this.buildForm();
-    this.steps = 1;
     this.selectMethod = '';
     this.productStateService.clearEditing();
   }
 
   changeMethod(method: 'computer' | 'mobile' | '') {
     this.selectMethod = method;
-    this.enableContinueDetails();
   }
 
   fetchRegions() {
@@ -365,7 +367,12 @@ export class AddEditProperty {
         this.toastr.error(this.i18n.t('price.needOne'), this.i18n.t('common.error'));
         return;
       }
-      this.productApiService.getMediaCount(this.propertyForm.value.id).subscribe({
+      const id = this.editingProperty()?.id;
+      if (!id) {
+        this.toastr.error(this.i18n.t('addEdit.needPhotos'), this.i18n.t('common.error'));
+        return;
+      }
+      this.productApiService.getMediaCount(id).subscribe({
         next: (count) => {
           if (count < 3) {
             this.toastr.error(this.i18n.t('addEdit.needPhotos'), this.i18n.t('common.error'), {
@@ -395,17 +402,30 @@ export class AddEditProperty {
     ) {
       this.propertyForm.patchValue({ description: '' });
     }
-    this.productStateService.updateEditing(this.propertyForm.value);
-    this.productApiService.updateProperty(this.propertyForm.value).subscribe({
-      next: () => {
-        this.resetForm();
-        this.closeModal.emit();
-        this.updateDatas.emit();
-      },
-      error: (error) => {
-        console.error('Error uploading property:', error);
-      },
-    });
+    if (this.saving) return;
+    this.saving = true;
+    this.ensureDraft()
+      .pipe(
+        switchMap((id) => {
+          this.propertyForm.patchValue({ id });
+          this.productStateService.updateEditing(this.propertyForm.value);
+          return this.productApiService.updateProperty(this.propertyForm.value);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.saving = false;
+          this.resetForm();
+          this.closeModal.emit();
+          this.updateDatas.emit();
+        },
+        error: (error) => {
+          this.saving = false;
+          console.error('Error uploading property:', error);
+          this.toastr.error(this.i18n.t('upload.draftError'), this.i18n.t('common.error'));
+          this.ctr.detectChanges();
+        },
+      });
   }
 
   getFullAddresForMap(): string {
@@ -433,19 +453,13 @@ export class AddEditProperty {
   onClose() {
     this.closeModal.emit();
   }
-  enableContinueDetails() {
-    this.continueDetailsDisabled = false;
-  }
-  disableContinueDetails() {
-    this.continueDetailsDisabled = true;
-  }
-  nextStep() {
-    this.propertyForm.patchValue({
-      id: this.editingProperty()?.id,
-    });
-    this.steps = 2;
-  }
-  previousStep() {
-    this.steps = 1;
+  /** The listing exists once a photo is uploaded; otherwise it is created on save. */
+  private ensureDraft(): Observable<number> {
+    const id = this.editingProperty()?.id;
+    if (id) return of(id);
+    return this.productApiService.createDraft(this.listingOwner.agentId()).pipe(
+      tap((p) => this.productStateService.startEditing(p)),
+      map((p) => p.id as number),
+    );
   }
 }

@@ -1,107 +1,33 @@
 <div class="add-property-component">
-  <header class="border-b border-gray-300">
-    @if (!isEditingProperty) {
-      <div class="flex justify-between gap-3 p-4 sm:p-6 items-center">
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold">
-            {{ 'addEdit.addTitle' | t }} {{ propertyForm.value.id }}
-          </h1>
-          <span class="text-sm text-gray-500">
-            @if (steps === 1) {
-              {{ 'addEdit.step1' | t }}
-            } @else if (steps === 2) {
-              {{ 'addEdit.step2' | t }}
-            }
-          </span>
-        </div>
-        <div class="steps flex items-center gap-2 mr-10 sm:mr-12 shrink-0">
-          @if (steps === 1) {
-            <span
-              class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white text-sm"
-              [ngClass]="{
-                'bg-blue-600 text-white': steps == 1,
-                'bg-gray-300 text-gray-500': steps != 1,
-              }"
-            >
-              1
-            </span>
-          } @else if (steps > 1) {
-            <span
-              class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium bg-green-600 text-white"
-              data-id="element-17"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="lucide lucide-check h-4 w-4"
-                aria-hidden="true"
-                data-id="element-18"
-              >
-                <path d="M20 6 9 17l-5-5"></path>
-              </svg>
-            </span>
-          }
-          <span class="w-12 h-0.5 bg-gray-300"></span>
-          <span
-            class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white text-sm"
-            [ngClass]="{
-              'bg-blue-600 text-white': steps == 2,
-              'bg-gray-300 text-gray-500': steps != 2,
-            }"
-          >
-            2
-          </span>
-        </div>
-      </div>
-    } @else {
-      <div class="flex justify-between gap-3 p-4 sm:p-6 items-center">
-        <h1 class="text-lg sm:text-xl font-bold">
-          {{ 'addEdit.editTitle' | t }}
-          <span class="text-blue-500">{{ propertyForm.value.title }}</span>
-          {{ 'addEdit.withId' | t: { id: propertyForm.value.id } }}
-        </h1>
-      </div>
-    }
+  <header class="border-b border-gray-300 p-4 sm:p-6 pr-14">
+    <h1 class="text-lg sm:text-xl font-bold">
+      @if (isEditingProperty) {
+        {{ 'addEdit.editTitle' | t }}
+        <span class="text-blue-500">{{ propertyForm.value.title }}</span>
+      } @else {
+        {{ 'addEdit.addTitle' | t }}
+      }
+    </h1>
+    <span class="text-sm text-gray-500">{{ 'addEdit.onePageHint' | t }}</span>
   </header>
   <main class="flex justify-start sm:justify-center bg-white flex-col items-center p-4 sm:p-6 gap-6">
-    @if (steps === 1) {
-      <div class="w-full sm:w-auto">
-        <div class="text-center">
-          <div class="font-semibold">{{ 'addEdit.photosTitle' | t }}</div>
-          <span class="text-sm text-gray-500">
-            {{ 'addEdit.photosSubtitle' | t }}
-          </span>
+      <section class="w-full flex flex-col items-center gap-4 rounded-xl border border-gray-200 p-4">
+        <div class="self-start">
+          <h6 class="text-lg font-semibold">{{ 'addEdit.photosTitle' | t }}</h6>
+          <span class="text-sm text-gray-500">{{ 'addEdit.min3Photos' | t }}{{ 'upload.uploadedFiles' | t: { count: photoCount } }}</span>
         </div>
         <app-listing-owner-picker></app-listing-owner-picker>
         @if (selectMethod === '') {
           <app-select-method (changeMethod)="changeMethod($event)"></app-select-method>
-        } @else if (selectMethod == 'computer') {
-          <app-upload-from-computer
-            (changeMethod)="changeMethod('')"
-            (disableContinueDetails)="disableContinueDetails()"
-          ></app-upload-from-computer>
-        } @else if (selectMethod == 'mobile') {
-          <app-upload-from-mobile
-            (changeMethod)="changeMethod('')"
-            (disableContinueDetails)="disableContinueDetails()"
-          ></app-upload-from-mobile>
+        } @else if (selectMethod === 'computer') {
+          <app-upload-from-computer (changeMethod)="changeMethod('')"></app-upload-from-computer>
+        } @else {
+          <app-upload-from-mobile (changeMethod)="changeMethod('')"></app-upload-from-mobile>
         }
-        @if (
-          editingProperty()?.medias && editingProperty()?.medias!.length > 0 && selectMethod === ''
-        ) {
-          <div class="my-6">
-            <app-uploaded-files></app-uploaded-files>
-          </div>
+        @if (photoCount > 0 && selectMethod === '') {
+          <app-uploaded-files></app-uploaded-files>
         }
-      </div>
-    } @else if (steps === 2) {
+      </section>
       <div class="w-full">
         <form [formGroup]="propertyForm">
           <div class="flex flex-wrap gap-y-2 w-full sm:inline-flex sm:w-1/3 mb-4">
@@ -383,89 +309,33 @@
           </div>
         </form>
       </div>
-    }
   </main>
 
-  <footer class="border-t border-gray-300 p-4 sm:p-6">
-    @if (steps === 1) {
-      <div class="flex justify-between">
-        <button
-          class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-200 transition-colors"
-          (click)="closeModal.emit()"
-        >
-          {{ 'common.cancel' | t }}
-        </button>
-        <button
-          class="flex items-center gap-2 px-3 py-2 rounded-md bg-blue-600 shadow-sm text-white text-sm cursor-pointer"
-          [disabled]="continueDetailsDisabled && !editingProperty()"
-          (click)="nextStep()"
-        >
-          {{ 'addEdit.continue' | t }}
-          <span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="lucide lucide-arrow-right h-4 w-4"
-              aria-hidden="true"
-              data-id="element-128"
-            >
-              <path d="M5 12h14"></path>
-              <path d="m12 5 7 7-7 7"></path>
-            </svg>
-          </span>
-        </button>
-      </div>
-    } @else if (steps === 2) {
-      <div class="flex flex-wrap gap-2 justify-between">
-        <button
-          class="px-3 py-2 border flex items-center gap-3 rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-200 transition-colors"
-          [attr.aria-label]="'addEdit.backToPhotos' | t"
-          (click)="previousStep()"
-        >
-          <span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="lucide lucide-arrow-left h-4 w-4"
-              aria-hidden="true"
-              data-id="element-130"
-            >
-              <path d="m12 19-7-7 7-7"></path>
-              <path d="M19 12H5"></path>
-            </svg>
-          </span>
-          <span class="hidden sm:inline">{{ 'addEdit.backToPhotos' | t }}</span>
-        </button>
-        <div class="flex gap-2">
-          <button
-            class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-200 transition-colors"
-            (click)="uploadProperty('draft')"
-          >
-            {{ 'addEdit.saveDraft' | t }}
-          </button>
-
-          <button
-            class="px-3 py-2 border rounded-md bg-blue-600 shadow-sm text-white text-sm cursor-pointer hover:bg-blue-700 transition-colors"
-            (click)="uploadProperty('publish')"
-          >
-            {{ 'addEdit.publish' | t }}
-          </button>
-        </div>
-      </div>
-    }
+  <footer class="border-t border-gray-300 p-4 sm:px-6 bg-white sticky bottom-0">
+    <div class="flex flex-wrap gap-2 justify-end">
+      <button
+        type="button"
+        class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-100 mr-auto"
+        (click)="closeModal.emit()"
+      >
+        {{ 'common.cancel' | t }}
+      </button>
+      <button
+        type="button"
+        [disabled]="saving"
+        class="px-3 py-2 border rounded-md border-gray-300 text-sm cursor-pointer hover:bg-gray-100 disabled:opacity-60"
+        (click)="uploadProperty('draft')"
+      >
+        {{ 'addEdit.saveDraft' | t }}
+      </button>
+      <button
+        type="button"
+        [disabled]="saving"
+        class="px-4 py-2 rounded-md bg-blue-700 shadow-sm text-white text-sm font-semibold cursor-pointer hover:bg-blue-800 disabled:opacity-60"
+        (click)="uploadProperty('publish')"
+      >
+        {{ (saving ? 'common.loading' : 'addEdit.publish') | t }}
+      </button>
+    </div>
   </footer>
 </div>

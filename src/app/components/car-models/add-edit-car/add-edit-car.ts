@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, signal } from '@angular/core';
+import { map, Observable, of, switchMap, tap } from 'rxjs';
 import { ListingOwnerPicker } from '../../add-edit-property-models/listing-owner-picker';
 import { ListingOwnerService } from '../../../shared/services/listing-owner.service';
 import { CommonModule } from '@angular/common';
@@ -79,7 +80,6 @@ export class AddEditCar implements OnInit {
   readonly maxYear = new Date().getFullYear() + 1;
 
   isEditing = false;
-  steps: 1 | 2 = 1;
   selectMethod: 'computer' | 'mobile' | '' = '';
   saving = false;
 
@@ -263,15 +263,7 @@ export class AddEditCar implements OnInit {
     this.form.patchValue({ model: value });
   }
 
-  /**
-   * Step 1 -> 2 stays locked until the car has the minimum photos, the same rule publish
-   * enforces. Editing an existing car bypasses the gate so its details stay reachable.
-   */
-  get canContinue(): boolean {
-    return this.isEditing || this.photoCount >= MIN_PHOTOS_TO_PUBLISH;
-  }
-
-  /** Occupancy options that make sense for the chosen offer type. */
+    /** Occupancy options that make sense for the chosen offer type. */
   get occupancyStatuses(): string[] {
     const offerType = this.form.value.offerType;
     return Object.values(OccupancyStatus).filter(
@@ -292,31 +284,20 @@ export class AddEditCar implements OnInit {
     this.selectMethod = method;
   }
 
-  nextStep() {
-    if (this.editing()?.id) {
-      this.steps = 2;
-      return;
-    }
-    // Photos can be added later, so a car may start as an empty draft.
-    this.carApi.createDraft(this.listingOwner.agentId()).subscribe({
-      next: (car) => {
-        this.productState.startEditing(car as unknown as Property);
-        this.steps = 2;
-        this.ctr.detectChanges();
-      },
-      error: () => this.toastr.error(this.i18n.t('upload.draftError'), this.i18n.t('common.error')),
-    });
-  }
-
-  previousStep() {
-    this.steps = 1;
+  /** The car exists once a photo is uploaded; otherwise it is created on save. */
+  private ensureDraft(): Observable<number> {
+    const id = this.editing()?.id;
+    if (id) return of(id);
+    return this.carApi.createDraft(this.listingOwner.agentId()).pipe(
+      tap((car) => this.productState.startEditing(car as unknown as Property)),
+      map((car) => car.id),
+    );
   }
 
   save(action: 'draft' | 'publish') {
-    const id = this.editing()?.id;
-    if (!id || this.saving) return;
+    if (this.saving) return;
     if (action === 'draft') {
-      this.submit(id, ListingStatus.DRAFT);
+      this.submit(ListingStatus.DRAFT);
       return;
     }
     const v = this.form.value;
@@ -324,29 +305,37 @@ export class AddEditCar implements OnInit {
       this.toastr.error(this.i18n.t('cars.requiredFields'), this.i18n.t('common.error'));
       return;
     }
+    const id = this.editing()?.id;
+    if (!id) {
+      this.toastr.error(this.i18n.t('addEdit.needPhotos'), this.i18n.t('common.error'));
+      return;
+    }
     this.carApi.getMediaCount(id).subscribe((count) => {
       if (count < MIN_PHOTOS_TO_PUBLISH) {
         this.toastr.error(this.i18n.t('addEdit.needPhotos'), this.i18n.t('common.error'));
         return;
       }
-      this.submit(id, ListingStatus.ACTIVE);
+      this.submit(ListingStatus.ACTIVE);
     });
   }
 
-  private submit(id: number, listingStatus: ListingStatus) {
+  private submit(listingStatus: ListingStatus) {
     this.saving = true;
-    this.carApi.update(id, this.toRequest(listingStatus)).subscribe({
-      next: () => {
-        this.saving = false;
-        this.toastr.success(this.i18n.t('cars.saved'));
-        this.saved.emit();
-        this.closeModal.emit();
-      },
-      error: () => {
-        this.saving = false;
-        this.toastr.error(this.i18n.t('cars.saveError'), this.i18n.t('common.error'));
-      },
-    });
+    this.ensureDraft()
+      .pipe(switchMap((id) => this.carApi.update(id, this.toRequest(listingStatus))))
+      .subscribe({
+        next: () => {
+          this.saving = false;
+          this.toastr.success(this.i18n.t('cars.saved'));
+          this.saved.emit();
+          this.closeModal.emit();
+        },
+        error: () => {
+          this.saving = false;
+          this.toastr.error(this.i18n.t('cars.saveError'), this.i18n.t('common.error'));
+          this.ctr.detectChanges();
+        },
+      });
   }
 
   private toRequest(listingStatus: ListingStatus): CarRequest {

@@ -730,6 +730,8 @@ export const en = {
   'alerts.sound': "Sound",
   'alerts.soundBody': "Play a short sound when a request arrives.",
   'services.onePageHint': "Photos, details and working hours — all on this page.",
+  'addEdit.onePageHint': 'Photos, details and location — all on this page.',
+  'addEdit.min3Photos': 'At least 3 photos to publish. ',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -1464,6 +1466,8 @@ export const uz: Record<TranslationKey, string> = {
   'alerts.sound': "Ovoz",
   'alerts.soundBody': "Soʻrov kelganda qisqa ovoz chalinadi.",
   'services.onePageHint': "Rasmlar, maʼlumotlar va ish vaqti — barchasi shu sahifada.",
+  'addEdit.onePageHint': "Rasmlar, maʼlumotlar va manzil — barchasi shu sahifada.",
+  'addEdit.min3Photos': "E'lon qilish uchun kamida 3 ta rasm. ",
 };
 
 export const ru: Record<TranslationKey, string> = {
@@ -2192,4 +2196,6 @@ export const ru: Record<TranslationKey, string> = {
   'alerts.sound': "Звук",
   'alerts.soundBody': "Короткий сигнал при новой заявке.",
   'services.onePageHint': "Фото, детали и график работы — всё на одной странице.",
+  'addEdit.onePageHint': 'Фото, детали и адрес — всё на одной странице.',
+  'addEdit.min3Photos': 'Для публикации нужно минимум 3 фото. ',
 };
