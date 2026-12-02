@@ -49,7 +49,7 @@ const PAGE_SIZE = 20;
         </div>
       </section>
 
-      <section class="md:hidden flex flex-col gap-2.5">
+      <section class="min-[1500px]:hidden grid md:grid-cols-2 gap-2.5">
         @for (r of reports(); track r.id) {
           <article class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm flex flex-col gap-2 text-sm">
             <div class="flex items-start gap-2">
@@ -135,13 +135,13 @@ const PAGE_SIZE = 20;
             </div>
           </article>
         } @empty {
-          <div class="p-8 text-center text-gray-500">
+          <div class="col-span-full p-8 text-center text-gray-500">
             {{ (loading() ? 'common.loading' : 'complaints.empty') | t }}
           </div>
         }
       </section>
 
-      <section class="bg-white shadow-sm rounded-md overflow-x-auto hidden md:block">
+      <section class="bg-white shadow-sm rounded-md overflow-x-auto hidden min-[1500px]:block">
         <table class="w-full text-sm">
           <thead class="text-gray-500 text-xs uppercase border-b border-gray-300">
             <tr class="text-left">

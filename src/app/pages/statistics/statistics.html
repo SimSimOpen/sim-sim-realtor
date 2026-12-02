@@ -96,8 +96,8 @@
     <h2 class="font-semibold text-gray-900">{{ 'stats.topListings' | t }}</h2>
     <p class="text-sm text-gray-500 mb-4">{{ 'stats.topHint' | t }}</p>
     @if (stats()?.topListings?.length) {
-      <div class="md:hidden flex flex-col gap-2">
-        <div class="flex gap-1.5">
+      <div class="min-[1500px]:hidden grid md:grid-cols-2 gap-2">
+        <div class="col-span-full flex gap-1.5">
           @for (column of sortColumns; track column.key) {
             <button
               type="button"
@@ -135,7 +135,7 @@
           </article>
         }
       </div>
-      <div class="overflow-x-auto hidden md:block">
+      <div class="overflow-x-auto hidden min-[1500px]:block">
         <table class="w-full text-sm">
           <thead>
             <tr class="text-left text-gray-500 border-b border-gray-200">
