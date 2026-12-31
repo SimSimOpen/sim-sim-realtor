@@ -1,0 +1,143 @@
+// The sign-in and sign-up cards: one look, in the panel's own colours. Fluid down to 320px.
+:host {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+}
+
+.auth-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  box-shadow: 0 4px 24px rgb(17 24 39 / 0.06);
+  padding: clamp(1.25rem, 6vw, 2.25rem);
+}
+
+.auth-head {
+  text-align: center;
+  margin-bottom: 1.5rem;
+
+  .auth-logo {
+    display: inline-flex;
+    padding: 0.75rem;
+    border-radius: 0.875rem;
+    background: #1d4ed8;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-size: clamp(1.25rem, 5.5vw, 1.5rem);
+    line-height: 1.3;
+    font-weight: 700;
+    color: #111827;
+  }
+  p {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: #6b7280;
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  padding-left: 0.875rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #9ca3af;
+
+  &:focus-within {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgb(29 78 216 / 0.15);
+  }
+  > svg {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 0.75rem;
+    border: none;
+    outline: none;
+    background: transparent;
+    // 16px: anything smaller makes iPhones zoom the page on focus.
+    font-size: 1rem;
+    color: #111827;
+    &::placeholder {
+      color: #9ca3af;
+    }
+  }
+}
+
+.reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.875rem;
+  height: 100%;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  &:hover {
+    color: #374151;
+  }
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.submit {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  &:hover {
+    background: #1e40af;
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.auth-foot {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: #6b7280;
+
+  button {
+    font-weight: 600;
+    color: #1d4ed8;
+    cursor: pointer;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

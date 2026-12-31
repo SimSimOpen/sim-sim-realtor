@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { navigeteTo } from '../../shared/common-functions';
 import { Common } from '../../shared/common';
 import { AuthService } from '../../account/auth.service';
@@ -13,11 +13,12 @@ import { BrandMark } from '../brand-mark';
   selector: 'app-login',
   imports: [CommonModule, ReactiveFormsModule, TranslatePipe, BrandMark],
   templateUrl: './login.html',
-  styleUrl: './login.scss',
+  styleUrl: '../auth-card.scss',
 })
 export class Login {
   @Output() changeAuth = new EventEmitter<string>();
   showPassword: boolean = false;
+  busy = signal(false);
 
   public common = inject(Common);
   private authService = inject(AuthService);
@@ -28,6 +29,8 @@ export class Login {
   loginForm: FormGroup = this.buildLoginForm();
 
   login() {
+    if (this.busy()) return;
+    this.busy.set(true);
     this.authService
       .authenticate(this.loginForm.value.username, this.loginForm.value.password)
       .subscribe({
@@ -38,6 +41,7 @@ export class Login {
           this.common.navigateTo('/dashboard');
         },
         error: (error) => {
+          this.busy.set(false);
           this.toastr.error(
             this.i18n.t('auth.invalidCredentials'),
             this.i18n.t('auth.loginFailed'),

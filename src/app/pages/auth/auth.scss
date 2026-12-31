@@ -1,20 +1,23 @@
 :host {
-  position: fixed; // or absolute
+  position: fixed;
   inset: 0;
   display: block;
+  // Short screens and the open keyboard: the page scrolls instead of cutting the card.
+  overflow-y: auto;
+  background: #f3f4f6;
 }
 
 .auth-page {
-  --first-color: #14b8a6; // from-brand-teal
-  --second-color: #a855f7; // via-brand-purple
-  --third-color: #ff6b6b; // to-brand-coral
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    to bottom right,
-    var(--first-color),
-    var(--second-color),
-    var(--third-color)
-  );
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+.auth-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0.5rem;
 }

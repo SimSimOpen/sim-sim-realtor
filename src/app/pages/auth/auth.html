@@ -1,10 +1,12 @@
-<div class="auth-page relative">
-  <div class="absolute top-4 right-4 z-10">
+<div class="auth-page">
+  <div class="flex justify-end">
     <app-language-switcher></app-language-switcher>
   </div>
-  @if (auth === 'login') {
-    <app-login (changeAuth)="changeAuth($event)"></app-login>
-  } @else if (auth === 'register') {
-    <app-register (changeAuth)="changeAuth($event)"></app-register>
-  }
+  <div class="auth-center">
+    @if (auth === 'login') {
+      <app-login (changeAuth)="changeAuth($event)"></app-login>
+    } @else if (auth === 'register') {
+      <app-register (changeAuth)="changeAuth($event)"></app-register>
+    }
+  </div>
 </div>
